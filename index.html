@@ -450,6 +450,9 @@ body.touch .deskonly{display:none!important}
 #aterms a{color:var(--yel);text-decoration:underline;cursor:pointer}
 #adel{background:none;color:#ffb3b3;border:0;text-decoration:underline;font-size:13px;padding:8px}
 #restorebtn{background:none;color:var(--cream);border:0;text-decoration:underline;font-size:13px;padding:8px;margin:4px auto 0}
+#snd,#setbtn{z-index:9}
+#home:not([hidden]) #logo{margin-top:22px}
+@media (max-height:760px){#home{padding-top:58px;padding-bottom:16px;gap:6px}#home:not([hidden]) #logo{margin-top:20px;font-size:clamp(44px,14vw,66px)}#tag{font-size:14px!important}#menu{gap:7px}#menu #playbtn{padding:12px;font-size:26px}#menu #rushbtn,#menu #friendbtn,#menu #dailybtn,#menu #badgebtn{min-height:48px;padding:6px}#menu #levelbtn,#menu #misbtn,#menu #shopbtn{min-height:62px;padding:6px 4px}#menu #lbbtn{padding:8px}#menu #xbanner{padding:7px 10px;font-size:14px}}
 </style></head><body>
 <div id="wrap">
 <canvas id="c"></canvas>
@@ -862,7 +865,7 @@ function restoreReal(){if(pvOn){skin=real.skin;trailIdx=real.trailIdx;petIdx=rea
 setTimeout(()=>{try{restorePremium()}catch(_){}},1500);
 
 // ---- About, legal, account deletion, restore purchases, Android back button
-const VER='19',SUPPORT_EMAIL='skyhopph@gmail.com';  // put your support e-mail here; it is shown in the Privacy Policy
+const VER='20',SUPPORT_EMAIL='skyhopph@gmail.com';  // put your support e-mail here; it is shown in the Privacy Policy
 const LEGAL={
  priv:()=>[L('Privacy Policy','Patakaran sa Privacy'),[
   [L('What we collect','Ano ang kinokolekta'),L('If you create an account: your username and password (handled by Supabase Authentication; the password is stored hashed and we cannot read it), and your game progress: coins, skins, trails, pets, levels, stars, scores, badges and settings. Without an account, everything stays on your device.','Kapag gumawa ka ng account: ang username at password mo (hawak ng Supabase Authentication; naka-hash ang password at hindi namin ito mababasa), at ang progress mo: coins, skins, trails, pets, level, stars, score, badges at settings. Kung walang account, nasa device mo lang ang lahat.')],
