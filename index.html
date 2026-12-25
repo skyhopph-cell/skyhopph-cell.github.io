@@ -548,7 +548,8 @@ if(mat==1.){float n=.5+.5*sin(W.x*.9+sin(W.z*.7)*1.6)*sin(W.z*.8+sin(W.x*.6)*1.4
 else if(mat==2.){c=col*(mod(floor(W.y*2.2+sin(W.x*2.+W.z*2.)*.35),2.)<1.?1.:.86);}
 else if(mat==5.){float w=sin(W.x*.22+sin(W.z*.11+tm*.6)*2.)+sin(W.z*.3+tm+sin(W.x*.13)*2.);
  c=col;if(w>.9)c=mix(col,vec3(1.),.1);if(abs(w-.2)<.07)c=mix(col,vec3(1.),foam);band=1.;
- if(night>.5&&hs(floor(W.xz*.7))>.985)c=vec3(.9,.9,1.);}
+ if(night>.5&&hs(floor(W.xz*.7))>.985)c=vec3(.9,.9,1.);
+ if(night<.5){vec2 gp=W.xz*.8;float gl=hs(floor(gp+floor(tm*.5)));if(gl>.93&&fract(tm*.5)<.6)c=mix(c,vec3(1.),.6*sin(fract(tm*.5)/.6*3.14159));}}
 else if(mat==6.){c=h>.72?mix(col,vec3(1.),.55):col;}
 if(pat>.5){vec3 u=normalize(O);
  if(pat<1.5){if(fract(u.x*2.2)<.5)c=vec3(1.);}
@@ -772,8 +773,15 @@ function playStep(S,n,at){
  if(i%8===4&&S.drums>1)hiss(musBus,at,.12,.11,'bandpass',1800);
  if(S.drums>2?i%2===1||i%4===2:i%4===2)hiss(musBus,at,.035,.05,'highpass',7000);
  if(i===14&&bar%4===3&&S.drums>1)for(let k=0;k<2;k++)hiss(musBus,at+k*d,.09,.09,'bandpass',1400)}
+const AMB={Gubat:['bandpass',1100,.6,.010],Yelo:['lowpass',520,.4,.032],Disyerto:['bandpass',420,.5,.030],Kalawakan:['lowpass',130,.7,.020],Bulkan:['lowpass',170,.6,.050],Dagat:['lowpass',760,.4,.034]};
+let ambG=null,ambF=null;
+function ambient(){
+ if(!ambG){const n=ac.createBufferSource();n.buffer=noiseBuf;n.loop=true;ambF=ac.createBiquadFilter();ambG=ac.createGain();ambG.gain.value=0;n.connect(ambF);ambF.connect(ambG);ambG.connect(sfxBus);n.start()}
+ const a=AMB[T.name]||AMB.Gubat,on=sndMode<2&&!document.hidden&&(state==='menu'||state==='play');
+ const t=ac.currentTime,sw=.65+.35*Math.sin(time*.7+(T.name==='Dagat'?0:1.7));
+ ambF.type=a[0];ambF.Q.setTargetAtTime(a[2],t,.2);ambF.frequency.setTargetAtTime(a[1]*(.85+.3*sw),t,.3);ambG.gain.setTargetAtTime(on?a[3]*sw*(sndMode===0?.8:1.2):0,t,.4)}
 function music(){
- if(!ac||ac.state!=='running')return;
+ if(!ac||ac.state!=='running')return;try{ambient()}catch(_){}
  const on=sndMode===0&&!document.hidden&&(state==='menu'||state==='play')&&!(race&&state==='play'&&cd>.2);
  musBus.gain.value=on?.8:0;if(!on){song='';return}
  const boss=state==='play'&&isles.length&&isles[isles.length-1].boss&&!isles[isles.length-1].boss.dead;
@@ -828,13 +836,23 @@ const PETS=[ // name, price, -, kind, preview, emoji
 ['Dragon',220,null,'dragon','#5b2f9a',`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 14L9 4l8 6zM29 14l2-10-8 6z" fill="#ffd23f" stroke="#14213d" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="20" cy="23" rx="14" ry="12" fill="#59d66f" stroke="#14213d" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="20" cy="28" rx="8" ry="5.5" fill="#bff0a8" stroke="#14213d" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="14" cy="20" r="2.4" fill="#14213d"/><circle cx="26" cy="20" r="2.4" fill="#14213d"/><circle cx="17.5" cy="28" r="1.1" fill="#14213d"/><circle cx="22.5" cy="28" r="1.1" fill="#14213d"/></svg>`]];
 const PRICE_X=5; // shop prices are multiplied here so the whole economy can be tuned in one place
 for(const l of[SKINS,TRAILS,PETS])for(const it of l)if(it[1])it[1]=Math.round(it[1]*PRICE_X/5)*5;
+const HATS=[
+['None',0,null,null,'#fff6e8',null],
+['Cap',200,null,'cap','#fff6e8',`<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path d="M7 26a13 13 0 0 1 26 0z" fill="#e63946" stroke="#14213d" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 26h12v4H24z" fill="#b3202d" stroke="#14213d" stroke-width="2.5" stroke-linejoin="round"/></svg>`],
+['Sunglasses',250,null,'shades','#fff6e8',`<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect x="5" y="15" width="13" height="10" rx="3" fill="#14213d"/><rect x="22" y="15" width="13" height="10" rx="3" fill="#14213d"/><path d="M18 19h4" stroke="#14213d" stroke-width="2.5"/></svg>`],
+['Flower',300,null,'flower','#fff6e8',`<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><g fill="#ff5fa8" stroke="#14213d" stroke-width="2.5" stroke-linejoin="round"><circle cx="20" cy="10" r="6"/><circle cx="30" cy="17" r="6"/><circle cx="26" cy="29" r="6"/><circle cx="14" cy="29" r="6"/><circle cx="10" cy="17" r="6"/></g><circle cx="20" cy="20" r="5" fill="#ffd23f" stroke="#14213d" stroke-width="2.5" stroke-linejoin="round"/></svg>`],
+['Party hat',350,null,'party','#fff6e8',`<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path d="M20 5l12 28H8z" fill="#a78bfa" stroke="#14213d" stroke-width="2.5" stroke-linejoin="round"/><circle cx="20" cy="5" r="3.5" fill="#ffd23f" stroke="#14213d" stroke-width="2.5" stroke-linejoin="round"/></svg>`],
+['Santa hat',400,null,'santa','#fff6e8',`<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path d="M8 30C8 14 20 6 31 12l-3 8c3 3 4 6 4 10z" fill="#e63946" stroke="#14213d" stroke-width="2.5" stroke-linejoin="round"/><rect x="6" y="28" width="28" height="7" rx="3.5" fill="#fff" stroke="#14213d" stroke-width="2.5" stroke-linejoin="round"/><circle cx="31" cy="11" r="4" fill="#fff" stroke="#14213d" stroke-width="2.5" stroke-linejoin="round"/></svg>`,1],
+['Wizard hat',600,null,'wizard','#fff6e8',`<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path d="M20 3l10 27H10z" fill="#6d4dd1" stroke="#14213d" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="20" cy="31" rx="16" ry="4.5" fill="#5a3cb8" stroke="#14213d" stroke-width="2.5" stroke-linejoin="round"/><circle cx="20" cy="17" r="2.5" fill="#ffd23f"/></svg>`],
+['Crown',1200,null,'crown','#fff6e8',`<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path d="M6 30V13l8 8 6-12 6 12 8-8v17z" fill="#ffd23f" stroke="#14213d" stroke-width="2.5" stroke-linejoin="round"/><circle cx="20" cy="26" r="2.6" fill="#e63946"/></svg>`]];
 const TABS=[
  {en:'Skins',tl:'Skins',list:SKINS,own:()=>owned,cur:()=>skin,set:i=>{skin=i}},
  {en:'Trails',tl:'Trails',list:TRAILS,own:()=>ownedT,cur:()=>trailIdx,set:i=>{trailIdx=i}},
- {en:'Pets',tl:'Alaga',list:PETS,own:()=>ownedP,cur:()=>petIdx,set:i=>{petIdx=i}}];
-let coins=0,owned=['Orange'],skin=0,asking=-1,trailIdx=0,petIdx=0,ownedT=['Classic'],ownedP=['None'],shopTab=0;
+ {en:'Pets',tl:'Alaga',list:PETS,own:()=>ownedP,cur:()=>petIdx,set:i=>{petIdx=i}},
+ {en:'Hats',tl:'Sombrero',list:HATS,own:()=>ownedH,cur:()=>hatIdx,set:i=>{hatIdx=i}}];
+let coins=0,owned=['Orange'],skin=0,asking=-1,trailIdx=0,petIdx=0,ownedT=['Classic'],ownedP=['None'],ownedH=['None'],hatIdx=0,shopTab=0;
 var sess=null,syncT=0;
-const get=k=>{try{return localStorage.getItem(k)}catch(_){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}if(/^skyhop-(coins|owned|skin|stars|wins|rush|best|trails|trail|pets|pet|daily|wk|ach|stats|dc|rush2)$/.test(k))soon()};
+const get=k=>{try{return localStorage.getItem(k)}catch(_){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}if(/^skyhop-(coins|owned|skin|stars|wins|rush|best|trails|trail|pets|pet|hats|hat|daily|wk|ach|stats|dc|rush2)$/.test(k))soon()};
 coins=+get('skyhop-coins')||0;
 try{const o=JSON.parse(get('skyhop-owned'));if(Array.isArray(o))owned=o}catch(_){}
 const old=+get('skyhop-color')||0;
@@ -843,16 +861,19 @@ else skin=+get('skyhop-skin')||0;
 if(!SKINS[skin]||(SKINS[skin][7]&&!owned.includes(SKINS[skin][0])))skin=0;
 try{const a=JSON.parse(get('skyhop-trails'));if(Array.isArray(a))ownedT=[...new Set(['Classic',...a])]}catch(_){}
 try{const a=JSON.parse(get('skyhop-pets'));if(Array.isArray(a))ownedP=[...new Set(['None',...a])]}catch(_){}
+try{const a=JSON.parse(get('skyhop-hats'));if(Array.isArray(a))ownedH=[...new Set(['None',...a.filter(n=>HATS.some(h=>h[0]===n))])]}catch(_){}
+hatIdx=+get('skyhop-hat')||0;
 trailIdx=+get('skyhop-trail')||0;petIdx=+get('skyhop-pet')||0;
 if(!TRAILS[trailIdx]||!ownedT.includes(TRAILS[trailIdx][0]))trailIdx=0;
 if(!PETS[petIdx]||!ownedP.includes(PETS[petIdx][0]))petIdx=0;
-function saveShop(){const R_=pvOn?real:{skin,trailIdx,petIdx};put('skyhop-coins',coins);put('skyhop-owned',JSON.stringify(owned));put('skyhop-skin',R_.skin);put('skyhop-trails',JSON.stringify(ownedT));put('skyhop-trail',R_.trailIdx);put('skyhop-pets',JSON.stringify(ownedP));put('skyhop-pet',R_.petIdx)}
+if(!HATS[hatIdx]||!ownedH.includes(HATS[hatIdx][0]))hatIdx=0;
+function saveShop(){const R_=pvOn?real:{skin,trailIdx,petIdx,hatIdx};put('skyhop-coins',coins);put('skyhop-owned',JSON.stringify(owned));put('skyhop-skin',R_.skin);put('skyhop-trails',JSON.stringify(ownedT));put('skyhop-trail',R_.trailIdx);put('skyhop-pets',JSON.stringify(ownedP));put('skyhop-pet',R_.petIdx);put('skyhop-hats',JSON.stringify(ownedH));put('skyhop-hat',R_.hatIdx)}
 function earn(n){coins+=n;saveShop()}
 function shopDraw(){xmasUI();vibUI();dcUI();$('coins').innerHTML=$('wallet').innerHTML=cn(coins);
  const tb=$('shoptabs');tb.textContent='';
  TABS.forEach((t,n)=>{const b=document.createElement('button');b.textContent=L(t.en,t.tl);b.setAttribute('aria-pressed',n===shopTab);b.onclick=()=>{shopTab=n;asking=-1;shopDraw();if(n===2)$('shopmsg').textContent=L('Every pet has a perk. Tap a pet to see it.','May perk ang bawat alaga. Pindutin para makita.')};tb.appendChild(b)});
  const tab=TABS[shopTab],own=tab.own(),cur=tab.cur();$('items').textContent='';
- const realCur=pvOn?real[['skin','trailIdx','petIdx'][shopTab]]:cur;
+ const realCur=pvOn?real[['skin','trailIdx','petIdx','hatIdx'][shopTab]]:cur;
  tab.list.forEach(([name,price,,,look,emo,ev,cash],i)=>{if(ev&&!evOn(ev)&&!own.includes(name))return;const b=document.createElement('button'),have=own.includes(name);if(cash)b.classList.add('prem');if(ev)b.classList.add('ev');if(ev===2)b.classList.add('ev2');
   b.setAttribute('aria-pressed',i===cur);if(pvOn&&i===cur&&!have)b.classList.add('pv');const pic=document.createElement('i');pic.style.background=look;if(emo){pic.className='em';pic.innerHTML=emo}
   const t=document.createElement('span');t.textContent=skinName(name);const sm=document.createElement('small');
@@ -861,11 +882,11 @@ function shopDraw(){xmasUI();vibUI();dcUI();$('coins').innerHTML=$('wallet').inn
  const cn_=tab.list[cur];$('stagetag').textContent=skinName(cn_[0])+(pvOn?' · '+L('preview','preview'):'')}
 function perkMsg(name){return PERK[name]&&shopTab===2?' '+L(PERK[name][0]+'.',PERK[name][1]+'.'):''}
 var pvOn=false,real=null,showcase=false;
-function restoreReal(){if(pvOn){skin=real.skin;trailIdx=real.trailIdx;petIdx=real.petIdx;pvOn=false}}
+function restoreReal(){if(pvOn){skin=real.skin;trailIdx=real.trailIdx;petIdx=real.petIdx;hatIdx=real.hatIdx;pvOn=false}}
 setTimeout(()=>{try{restorePremium()}catch(_){}},1500);
 
 // ---- About, legal, account deletion, restore purchases, Android back button
-const VER='20',SUPPORT_EMAIL='skyhopph@gmail.com';  // put your support e-mail here; it is shown in the Privacy Policy
+const VER='21',SUPPORT_EMAIL='skyhopph@gmail.com';  // put your support e-mail here; it is shown in the Privacy Policy
 const LEGAL={
  priv:()=>[L('Privacy Policy','Patakaran sa Privacy'),[
   [L('What we collect','Ano ang kinokolekta'),L('If you create an account: your username and password (handled by Supabase Authentication; the password is stored hashed and we cannot read it), and your game progress: coins, skins, trails, pets, levels, stars, scores, badges and settings. Without an account, everything stays on your device.','Kapag gumawa ka ng account: ang username at password mo (hawak ng Supabase Authentication; naka-hash ang password at hindi namin ito mababasa), at ang progress mo: coins, skins, trails, pets, level, stars, score, badges at settings. Kung walang account, nasa device mo lang ang lahat.')],
@@ -918,9 +939,9 @@ async function restorePremium(){const svc=await billing();if(!svc||!svc.listPurc
 function pick(i){const tab=TABS[shopTab],[name,price,,,,,,cash]=tab.list[i],own=tab.own(),nm=skinName(name);let msg;
  if(own.includes(name)){restoreReal();tab.set(i);asking=-1;msg=L(nm+' equipped.','Suot mo na ang '+nm+'.')}
  else if(cash&&asking===i){buyPremium(i);return}
- else if(cash){if(!pvOn)real={skin,trailIdx,petIdx};pvOn=true;tab.set(i);asking=i;audio();tone(720,.07,'triangle',.08);msg=L('Previewing '+nm+'. Tap again to buy for ₱'+cash+'.','Preview ng '+nm+'. Pindutin ulit para bilhin sa ₱'+cash+'.')}
+ else if(cash){if(!pvOn)real={skin,trailIdx,petIdx,hatIdx};pvOn=true;tab.set(i);asking=i;audio();tone(720,.07,'triangle',.08);msg=L('Previewing '+nm+'. Tap again to buy for ₱'+cash+'.','Preview ng '+nm+'. Pindutin ulit para bilhin sa ₱'+cash+'.')}
  else if(asking===i&&coins>=price){restoreReal();coins-=price;own.push(name);tab.set(i);asking=-1;audio();[660,880,1175].forEach((n,k)=>tone(n,.2,'triangle',.12,n,k*.08));msg=L('You bought '+nm+'!','Nabili mo ang '+nm+'!')}
- else{if(!pvOn)real={skin,trailIdx,petIdx};pvOn=true;tab.set(i);audio();tone(720,.07,'triangle',.08);
+ else{if(!pvOn)real={skin,trailIdx,petIdx,hatIdx};pvOn=true;tab.set(i);audio();tone(720,.07,'triangle',.08);
   if(coins<price){asking=-1;msg=L('Previewing '+nm+'. You need '+(price-coins)+' more coins.','Preview ng '+nm+'. Kulang pa ng '+(price-coins)+' coins.')}
   else{asking=i;msg=L('Previewing '+nm+'. Tap again to buy ('+price+' coins).','Preview ng '+nm+'. Pindutin ulit para bilhin ('+price+' coins).')}}
  $('shopmsg').textContent=msg+perkMsg(name);
@@ -1019,12 +1040,24 @@ function tutStep(dt){
   L('Jump again in mid-air for a double jump','Tumalon ulit habang nasa ere para sa double jump'),
   L('Great! Grab crystals, stomp monsters and reach the gate','Ayos! Kunin ang crystal, tapakan ang halimaw at umabot sa gate')][tut];
  if($('tip').textContent!==msg)$('tip').textContent=msg;$('tip').hidden=false}
-function shareSetup(kind){
+let chal=null;
+function chalLink(kind){const b=location.origin+location.pathname,by=encodeURIComponent(myName||'');
+ if(rush)return b+'?ch=R.'+dist+'.'+by;if(kind==='Level clear')return b+'?ch=L.'+level+'.'+(stars[level-1]|0)+'.'+by;return b}
+function chalRead(){try{const q=new URLSearchParams(location.search).get('ch');if(!q)return;history.replaceState(null,'',location.pathname);
+ const p=q.split('.');if(p[0]==='L'){const v=Math.max(1,Math.min(MAXL,+p[1]|0));chal={m:'L',v,st:Math.min(3,+p[2]|0),by:clean(decodeURIComponent(p[3]||'')).slice(0,14)||'?'}}
+ else if(p[0]==='R'){chal={m:'R',v:Math.max(1,Math.min(99999,+p[1]|0)),by:clean(decodeURIComponent(p[2]||'')).slice(0,14)||'?'}}}catch(_){chal=null}}
+function chalStart(){if(!chal)return;const c=chal;
+ if(c.m==='L'){toast(L(c.by+' challenges you: level '+c.v+' with '+c.st+'★','Hinahamon ka ni '+c.by+': level '+c.v+' na may '+c.st+'★'));playLevel(c.v)}
+ else{toast(L(c.by+' ran '+c.v+' m in Rush. Beat it!','Nakatakbo si '+c.by+' ng '+c.v+' m sa Rush. Talunin mo!'));dchal=false;race=false;rush=true;start()}}
+function chalCheck(t){if(!chal)return;const c=chal;
+ if(t==='Level clear'&&c.m==='L'&&level===c.v){const me_=stars[level-1]|0;chal=null;setTimeout(()=>toast(me_>=c.st?L('You matched or beat '+c.by+'!','Nakapantay o natalo mo si '+c.by+'!'):L(c.by+' got '+c.st+'★ — you got '+me_+'★. Try again!','Si '+c.by+' ay may '+c.st+'★ — ikaw '+me_+'★. Ulitin mo!')),600)}
+ else if(t==='Game over'&&c.m==='R'&&rush){const d=dist;chal=null;setTimeout(()=>toast(d>c.v?L('You beat '+c.by+'! '+d+' m vs '+c.v+' m','Natalo mo si '+c.by+'! '+d+' m vs '+c.v+' m'):L(c.by+' ran '+c.v+' m. You ran '+d+' m. Try again!','Si '+c.by+' ay '+c.v+' m. Ikaw '+d+' m. Ulitin mo!')),600)}}
+function shareSetup(kind){chalCheck(kind);
  const on=kind==='Game over'||kind==='Level clear';$('sharebtn').hidden=!on;$('cardbtn').hidden=!on;$('sharetext').hidden=true;if(!on)return;
  shareMsg=rush?L('I ran '+dist+' m in Skyhop Rush mode! Can you beat me?','Nakatakbo ako ng '+dist+' m sa Skyhop Rush mode! Kaya mo ba akong talunin?')
   :kind==='Level clear'?L('I cleared level '+level+' of Skyhop with '+'★'.repeat(stars[level-1])+'! Can you?','Natapos ko ang level '+level+' ng Skyhop na may '+'★'.repeat(stars[level-1])+'! Kaya mo ba?')
   :L('I scored '+score+' points in Skyhop! Can you beat me?','Nakakuha ako ng '+score+' points sa Skyhop! Kaya mo ba akong talunin?');
- $('sharebtn').textContent=L('Copy my score','Kopyahin ang score ko');$('cardbtn').textContent=L('Share as picture','I-share bilang picture')}
+ shareMsg+=' '+chalLink(kind);$('sharebtn').textContent=L('Copy my score','Kopyahin ang score ko');$('cardbtn').textContent=L('Share as picture','I-share bilang picture')}
 $('sharebtn').onclick=()=>{const fail=()=>{const t=$('sharetext');t.textContent=shareMsg;t.hidden=false;$('sharebtn').textContent=L('Select and copy the text below','I-select at kopyahin ang text sa ibaba')};
  try{navigator.clipboard.writeText(shareMsg).then(()=>{$('sharebtn').textContent=L('Copied! Paste it to your friends','Nakopya na! I-paste sa mga kaibigan mo')},fail)}catch(_){fail()}};
 let race=false,bots=[],cd=0,dashCool=0,wins=+get('skyhop-wins')||0,raceTime=0;
@@ -1112,7 +1145,7 @@ const cast=(d,but)=>{for(const c of conns)if(c!==but)send(c,d)};
 const clean=v=>typeof v==='string'?v.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,12):'';
 let myName=clean(get('skyhop-name')||'');
 const pname=id=>{const r=roster.find(r=>r.id===id);return r&&r.name?r.name:L('Player ','Manlalaro ')+(id+1)};
-const EMO=['😂','😡','👍','🔥'];let emoWait=0;
+const EMO=['😂','😡','👍','🔥','😮','🎉'];let emoWait=0;
 function showEmo(id,e){const b=bots.find(o=>o.id===id);if(b&&EMO[e]){b.emo=EMO[e];b.emoT=performance.now()+2000}}
 function sendEmo(e){const now=performance.now();if(!online||state!=='play'||now<emoWait)return;emoWait=now+1000;mine={emo:EMO[e],t:now+2000};tone(600+e*150,.15,'square',.08,900+e*150);
  const m={t:'e',e,id:myId};if(isHost)cast(m);else send(hostConn,m)}
@@ -1358,7 +1391,7 @@ function results(){
  const list=order.map((id,i)=>(i+1)+'. '+pname(id)+(id===myId?L(' (you)',' (ikaw)'):'')).join('\n');
  const first=!paid;paid=true;
  if(first){const pay=[30,15,8,3][n-1]||3;earn(pay);if(n===1){confetti();prog('win');[523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',.12,f,i*.11))}else loseTune()}
- show('Game over','',matched?L('Race again','Ulitin ang karera'):L('Back to room','Bumalik sa room'));$('m').textContent=list;$('t').textContent=n===1?L('You win!','Panalo ka!'):ord(n)+L(' place',' na puwesto');$('sharebtn').hidden=true}
+ show('Game over','',matched?L('Race again','Ulitin ang karera'):isHost?L('Rematch','Rematch'):L('Back to room','Bumalik sa room'));$('m').textContent=list;$('t').textContent=n===1?L('You win!','Panalo ka!'):ord(n)+L(' place',' na puwesto');$('sharebtn').hidden=true}
 function netFinish(){if(state!=='play')return;state='wait';ui();if(isHost)finished(0);else{send(hostConn,{t:'fin'});show('Game over',L('Waiting for results…','Hinihintay ang resulta…'),matched?L('Race again','Ulitin ang karera'):L('Back to room','Bumalik sa room'));$('t').textContent=L('Finished!','Tapos ka na!');$('sharebtn').hidden=true}}
 function openFriends(){$('friends').hidden=false;$('home').hidden=true;$('snd').hidden=true;lobbyDraw();if(!roomCode)$('netmsg').textContent=''}
 function toLobby(){online=false;goHome(true);openFriends()}
@@ -1379,7 +1412,7 @@ function show(t,m,btn){state=t;shareSetup(t);reviveSetup(t);$('setpause').hidden
  if(t==='Level clear'){const lines=m.split('\n');sr.textContent='';[...lines[0]].forEach((ch,i)=>{const e=document.createElement('span');e.textContent='★';e.className=ch==='★'?'on':'off';e.style.animationDelay=(.2+i*.25)+'s';sr.appendChild(e)});$('m').textContent=lines.slice(1).join('\n');sr.hidden=false;sr.setAttribute('aria-label',lines[0].split('★').length-1+' / 3 stars')}else sr.hidden=true;
  ui();countUp()}
 function goHome(keep){ending=false;if(score>0&&!race&&!rush)save();restoreReal();dchal=false;if(keep!==true)leaveRoom();$('friends').hidden=true;$('snd').hidden=false;state='menu';race=false;rush=false;resetTouch();level=unlocked();lives=3;score=0;shield=false;magnet=0;slow=0;parts=[];trail=[];shake=0;build();T=worldOf(level);$('screen').hidden=true;shopDraw();$('best').textContent=best?'Best score: '+best:'';ui()}
-function start(){if(online){if(matched)findMatch();else toLobby();return}restoreReal();showcase=false;audio();if(dchal&&state==='Level clear'){goHome();return}parts=[];trail=[];shield=false;magnet=0;slow=0;const fresh=state!=='Paused';
+function start(){if(online){if(matched)findMatch();else if(isHost&&roster.length>1){toLobby();hostStart()}else toLobby();return}restoreReal();showcase=false;audio();if(dchal&&state==='Level clear'){goHome();return}parts=[];trail=[];shield=false;magnet=0;slow=0;const fresh=state!=='Paused';
  if(state==='Level clear'){level++;build()}
  else if(state!=='Paused'){revived=false;if(state==='menu'&&!rush)level=unlocked();lives=3;score=0;if(race)buildRace();else if(rush)buildRush();else build()}
  if(fresh&&perk('Dragon')&&!race)shield=true;
@@ -1582,7 +1615,7 @@ function render(){
  gl.disable(gl.BLEND);
  if(race&&state!=='menu')for(const b of bots){M=7;ink(smooth,b.x,b.y,b.z,.5,.5,.5,.07);const pt=b.skin===undefined?0:SKINS[b.skin][3];P=pt;draw(smooth,b.x,b.y,b.z,.5,.5,.5,b.c,.1,0,1,b.z*2);P=0;if(!pt)draw(cube,b.x,b.y,b.z,1.02,.14,.14,[1,1,1],.3,0,1,b.z*2);draw(octa,b.x,b.y+1.15+Math.sin(time*5+b.ph)*.1,b.z,.2,b.stun?.08:.22,.2,b.c,1,time*3)}
  M=7;const q=me.sq||0,wd=.5*(1+q*.6),ht=.5*(1-q),by=me.y+(ht-.5);ink(smooth,me.x,by,me.z,wd,ht,wd,.07);
- const sk2=SKINS[skin];P=sk2[3];draw(smooth,me.x,by,me.z,wd,ht,wd,sk2[2],.05,0,1,Math.abs(q)>.08?0:me.roll);P=0;faceDraw(by,wd,ht,sk2);
+ const sk2=SKINS[skin];P=sk2[3];draw(smooth,me.x,by,me.z,wd,ht,wd,sk2[2],.05,0,1,Math.abs(q)>.08?0:me.roll);P=0;faceDraw(by,wd,ht,sk2);hatDraw(by,wd,ht);
  if(sk2[3]===0)draw(cube,me.x,me.y,me.z,1.02,.14,.14,[1,.97,.85],.3,0,1,me.roll);
  if(sk2[3]===4){for(const o of[-.17,.17])draw(smooth,me.x+o,me.y+.14,me.z+.47,.07,.1,.04,[.1,.08,.16],1);
   for(let k=-3;k<=3;k++)draw(smooth,me.x+k*.065,me.y-.17+k*k*.011,me.z+.48,.045,.045,.03,[.1,.08,.16],1)}
@@ -1656,7 +1689,7 @@ function dailyCheck(){if(tut>=0||state!=='menu')return;const st=dailyState();if(
 function wkTouch(){const id=weekId();if(wk.id!==id)wk={id,rush:0,score:0}}
 function wkBump(kind,v){wkTouch();let ch=false;if(kind==='rush'&&v>wk.rush){wk.rush=Math.min(5000,v|0);ch=true}if(kind==='score'&&v>wk.score){wk.score=Math.min(100000,v|0);ch=true}if(ch)put('skyhop-wk',JSON.stringify(wk))}
 // cloud extras: stored in profiles.extra (jsonb) and week_* columns; both optional, game works without them
-const extraObj=()=>({trails:ownedT,trail:trailIdx,pets:ownedP,pet:petIdx,daily,wk,ach,stats,dc:dcState,rush2:rush2Best});
+const extraObj=()=>({trails:ownedT,trail:trailIdx,pets:ownedP,pet:petIdx,hats:ownedH,hat:hatIdx,daily,wk,ach,stats,dc:dcState,rush2:rush2Best});
 const missing=e=>e&&(e.status===400||e.status===404||/PGRST|column|schema/i.test((e.code||'')+(e.message||'')));
 async function pushExtra(){if(!sess)return;wkTouch();
  if(extraOK!==false)try{await api('/rest/v1/profiles?id=eq.'+sess.uid,{method:'PATCH',prefer:'return=minimal',body:{extra:extraObj()}});extraOK=true}catch(e){if(missing(e))extraOK=false}
@@ -1664,6 +1697,8 @@ async function pushExtra(){if(!sess)return;wkTouch();
 function applyExtra(r){const x=r&&r.extra;if(x&&typeof x==='object'){
   if(Array.isArray(x.trails))ownedT=[...new Set([...ownedT,...x.trails.filter(n=>TRAILS.some(t=>t[0]===n))])];
   if(Array.isArray(x.pets))ownedP=[...new Set([...ownedP,...x.pets.filter(n=>PETS.some(t=>t[0]===n))])];
+  if(Array.isArray(x.hats))ownedH=[...new Set([...ownedH,...x.hats.filter(n=>HATS.some(t=>t[0]===n))])];
+  if(Number.isInteger(x.hat)&&HATS[x.hat]&&ownedH.includes(HATS[x.hat][0]))hatIdx=x.hat;
   if(Number.isInteger(x.trail)&&TRAILS[x.trail]&&ownedT.includes(TRAILS[x.trail][0]))trailIdx=x.trail;
   if(Number.isInteger(x.pet)&&PETS[x.pet]&&ownedP.includes(PETS[x.pet][0]))petIdx=x.pet;
   const d=x.daily;if(d&&typeof d.last==='string'&&(d.last>daily.last||(d.last===daily.last&&(d.streak|0)>daily.streak)))daily={last:d.last,streak:d.streak|0};
@@ -1674,7 +1709,7 @@ function applyExtra(r){const x=r&&r.extra;if(x&&typeof x==='object'){
   const w=x.wk;if(w&&w.id===weekId()){wkTouch();wk.rush=Math.max(wk.rush,w.rush|0);wk.score=Math.max(wk.score,w.score|0)}}
  if(r&&r.week===weekId()){wkTouch();wk.rush=Math.max(wk.rush,r.week_rush|0);wk.score=Math.max(wk.score,r.week_best|0)}
  const w=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
- w('skyhop-trails',JSON.stringify(ownedT));w('skyhop-trail',trailIdx);w('skyhop-pets',JSON.stringify(ownedP));w('skyhop-pet',petIdx);w('skyhop-daily',JSON.stringify(daily));w('skyhop-ach',JSON.stringify(ach));w('skyhop-stats',JSON.stringify(stats));w('skyhop-dc',JSON.stringify(dcState));w('skyhop-rush2',rush2Best);w('skyhop-wk',JSON.stringify(wk))}
+ w('skyhop-trails',JSON.stringify(ownedT));w('skyhop-trail',trailIdx);w('skyhop-pets',JSON.stringify(ownedP));w('skyhop-pet',petIdx);w('skyhop-hats',JSON.stringify(ownedH));w('skyhop-hat',hatIdx);w('skyhop-daily',JSON.stringify(daily));w('skyhop-ach',JSON.stringify(ach));w('skyhop-stats',JSON.stringify(stats));w('skyhop-dc',JSON.stringify(dcState));w('skyhop-rush2',rush2Best);w('skyhop-wk',JSON.stringify(wk))}
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 // ===== v7: slow-mo, pet perks, revive, ghost, daily challenge, badges, rush collapse, New Year, share picture =====
@@ -1865,6 +1900,15 @@ function countUp(){const m=$('m'),mm=m.textContent.match(/\+(\d+)( coins)/);if(!
 // landing dust
 function dust(x,y,z,n){for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.4,v=2.2+Math.random()*1.6;parts.push({x:x+Math.cos(a)*.3,y,z:z+Math.sin(a)*.3,vx:Math.cos(a)*v,vz:Math.sin(a)*v,vy:.6+Math.random()*.8,life:.55,col:T.night?[.7,.65,.9]:[.97,.94,.86]})}}
 // ball face
+function hatDraw(by,wd,ht){const h=HATS[hatIdx];if(!h||!h[3])return;const k=h[3],x=me.x,z=me.z,top=by+ht;
+ const inkc=[.08,.09,.2],pc=(g,a,b,c2,sx,sy,sz,col,gl)=>{ink(g,a,b,c2,sx,sy,sz,.05);draw(g,a,b,c2,sx,sy,sz,col,gl||.1)};
+ if(k==='cap'){pc(smooth,x,by+ht*.62,z,wd*1.06,ht*.5,wd*1.06,[.9,.22,.27]);pc(cube,x,by+ht*.5,z+wd*.95,wd*.95,ht*.09,wd*.7,[.7,.12,.18])}
+ else if(k==='shades'){const ey=by+ht*.16,ez=me.z+wd*1.02;for(const o of[-1,1])draw(cube,x+o*wd*.34,ey,ez,wd*.42,ht*.26,wd*.1,[.08,.09,.2],.1);draw(cube,x,ey+ht*.04,ez,wd*.3,ht*.06,wd*.1,[.08,.09,.2],.1);for(const o of[-1,1])draw(cube,x+o*wd*.42,ey+ht*.07,ez+wd*.06,wd*.1,ht*.05,wd*.05,[1,1,1],.6)}
+ else if(k==='flower'){const a0=time*.6;for(let i=0;i<5;i++){const a=a0+i/5*6.283;pc(ball,x+wd*.55+Math.cos(a)*wd*.2,top-ht*.18+Math.sin(a)*ht*.1,z+Math.sin(a)*wd*.2,wd*.16,wd*.16,wd*.16,[1,.37,.66])}pc(ball,x+wd*.55,top-ht*.18,z,wd*.12,wd*.12,wd*.12,[1,.82,.25])}
+ else if(k==='party'){pc(cone,x,top-ht*.1,z,wd*.5,ht*1.25,wd*.5,[.65,.55,.98]);for(let i=0;i<3;i++)draw(ball,x+Math.cos(i*2.1)*wd*.2,top+ht*(.15+i*.25),z+Math.sin(i*2.1)*wd*.2,wd*.06,wd*.06,wd*.06,[1,.82,.25],.5);pc(ball,x,top+ht*1.12,z,wd*.12,wd*.12,wd*.12,[1,.82,.25])}
+ else if(k==='santa'){pc(cone,x-wd*.05,top-ht*.08,z,wd*.62,ht*1.0,wd*.62,[.9,.22,.27]);pc(cyl,x,top-ht*.2,z,wd*1.15,ht*.16,wd*1.15,[1,1,1]);pc(ball,x+wd*.1,top+ht*.88,z,wd*.14,wd*.14,wd*.14,[1,1,1])}
+ else if(k==='wizard'){pc(cyl,x,top-ht*.12,z,wd*1.9,ht*.07,wd*1.9,[.35,.24,.72]);pc(cone,x,top-ht*.08,z,wd*.7,ht*1.5,wd*.7,[.43,.3,.82]);draw(ball,x,top+ht*.35,z+wd*.62,wd*.1,wd*.1,wd*.06,[1,.82,.25],.6)}
+ else if(k==='crown'){pc(cyl,x,top-ht*.12,z,wd*1.05,ht*.3,wd*1.05,[1,.82,.25],.3);for(let i=0;i<5;i++){const a=i/5*6.283;pc(cone,x+Math.cos(a)*wd*.4,top+ht*.18,z+Math.sin(a)*wd*.4,wd*.13,ht*.26,wd*.13,[1,.82,.25],.3)}draw(ball,x,top+ht*.06,z+wd*.5,wd*.09,wd*.09,wd*.06,[.9,.22,.27],.6)}}
 function faceDraw(by,wd,ht,sk){if(!faceOn||sk[3]===4)return;
  const look=Math.max(-.1,Math.min(.1,me.vx*.03)),bl=Math.sin(time*1.9+1)>.965?.12:1,ex=wd*.34,ey=by+ht*.16,ez=me.z+wd*.9;
  for(const o of[-1,1]){draw(ball,me.x+o*ex+look,ey,ez,wd*.2,ht*.23*bl,wd*.12,[1,1,1],1);draw(ball,me.x+o*ex+look*1.8,ey-ht*.02,ez+wd*.09,wd*.11,ht*.13*bl,wd*.07,[.08,.06,.16],1)}}
@@ -1913,6 +1957,6 @@ function frame(now){
  else if(state==='menu'){me.x=0;me.z=0;me.y=.5+Math.abs(Math.sin(time*3))*1.3;me.roll+=.03;camX=Math.sin(time*.4)*2.2;camY=cv.clientHeight>cv.clientWidth?3.3:5;camZ=10.5}
  else camX+=(me.x-camX)*k;if(state!=='menu')camY+=(Math.max(me.y,check.y-4)+4.5-camY)*k;if(state!=='menu')camZ+=(me.z+10-camZ)*k*1.6;
  petStep(fdt);music();render();tags();requestAnimationFrame(frame)}
-applyLang();goHome();hud();if(cloudOn)initCloud().then(dailyCheck,dailyCheck);else{if(!nameOk(myName))openName('');dailyCheck()}requestAnimationFrame(frame);
+chalRead();applyLang();goHome();hud();if(cloudOn)initCloud().then(dailyCheck,dailyCheck);else{if(!nameOk(myName))openName('');dailyCheck()}requestAnimationFrame(frame);if(chal)setTimeout(chalStart,1200);
 </script>
 </body></html>
