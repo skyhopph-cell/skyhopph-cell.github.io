@@ -81,7 +81,7 @@ body{background:linear-gradient(var(--sky1),var(--sky2) 70%,#cfe0ec);color:var(-
 #legalbody .llinks{display:flex;flex-direction:column;gap:10px;margin:2px 0 14px}#legalbody .llinks a{display:block;background:#ffd23f;color:#14213d;font-weight:800;text-align:center;text-decoration:none;padding:11px 14px;border-radius:12px;box-shadow:0 4px 0 #0e1630}#plist i{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:8px;vertical-align:-3px;border:2px solid #fff}
 #netback{background:#ffffff2b!important;color:var(--ink)!important}
 #home{overflow:auto}
-#namein,#auser,#apass{font:700 18px system-ui,sans-serif;width:200px;text-align:center;border-radius:12px;border:3px solid #ffd23f;padding:8px;margin:6px 0 10px;background:#fff;color:#10204a;user-select:text;-webkit-user-select:text;touch-action:auto}
+#namein,#auser,#apass,#ruser,#rpass{font:700 18px system-ui,sans-serif;width:200px;text-align:center;border-radius:12px;border:3px solid #ffd23f;padding:8px;margin:6px 0 10px;background:#fff;color:#10204a;user-select:text;-webkit-user-select:text;touch-action:auto}
 #tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #tags span{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;background:#14213dd9;border-radius:999px;padding:1px 9px;font-weight:700;font-size:13px}
 #emos{position:absolute;left:10px;top:80px;display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;max-width:260px}#emos .emo{display:none;order:5}#emos.open .emo{display:block}#emos .vbtn,#emos .etog{order:1}
@@ -102,10 +102,10 @@ body{background:linear-gradient(var(--sky1),var(--sky2) 70%,#cfe0ec);color:var(-
 #ncancel{background:#ffffff2b;color:var(--ink);padding:10px 28px}
 #namebtn{padding:8px 12px;background:#14213de6;color:var(--ink);font-size:14px}
 #myname{font-weight:700;margin:0 0 6px!important}
-#acct,#board{position:absolute;inset:0;background:#10204afa;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;overflow:auto}
-#acct h2,#board h2{margin:0;color:#ffd23f;font-size:30px}
-#acct p{margin:0;max-width:320px}
-#aform,#aout{display:flex;flex-direction:column;align-items:center;gap:10px}
+#acct,#rec,#board{position:absolute;inset:0;background:#10204afa;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;overflow:auto}
+#acct h2,#rec h2,#board h2{margin:0;color:#ffd23f;font-size:30px}
+#acct p,#rec p{margin:0;max-width:320px}
+#aform,#aout,#rform,#rshow{display:flex;flex-direction:column;align-items:center;gap:10px}
 #amsg{color:#ff9b9b;font-weight:700;min-height:1.4em}
 #alogin,#asignup{background:#ffd23f;color:#2a1a00;padding:12px 34px}
 #asignup{background:#59d66f;color:#052b10}
@@ -162,12 +162,12 @@ body,button,input{font-family:var(--font)}
 #menu{align-content:flex-end}
 #how{background:var(--glass);border:1px solid var(--line);border-radius:14px;text-align:left;font-size:14px}
 #snd{border-radius:10px;font-weight:600;border:1px solid var(--line)}
-#shop h2,#levels h2,#board h2,#acct h2,#missions h2{color:#fff3dc;font-weight:800;letter-spacing:-.02em}
+#shop h2,#levels h2,#board h2,#acct h2,#rec h2,#missions h2{color:#fff3dc;font-weight:800;letter-spacing:-.02em}
 #shopback,#levelback{background:var(--sun);border-radius:14px}
-#acct button,#board button{border-radius:14px}
+#acct button,#rec button,#board button{border-radius:14px}
 #acct #alogin{background:var(--sun);color:#1c1300}
 #acct #asignup{background:var(--glass);color:#fff3dc;border:1px solid var(--line)}
-#namein,#auser,#apass{border-radius:12px;border-color:var(--sun)}
+#namein,#auser,#apass,#ruser,#rpass,#rcode{border-radius:12px;border-color:var(--sun)}
 /* ===== v5: sticker style. flat colour, navy outlines, hard shadows. no blur, glow or gradients on UI ===== */
 :root{--navy:#14213d;--cream:#fff6e8;--yel:#ffd23f;--org:#ff6b35;--blu:#4da8ff;--grn:#59d66f;--pnk:#ff5fa8;--pur:#a78bfa;--card:#22316b;--cl:#0d1530}
 @keyframes starpop{from{opacity:0;transform:scale(0) rotate(-40deg)}to{opacity:1;transform:none}}
@@ -177,8 +177,8 @@ input{border:3px solid var(--navy)!important;border-radius:10px!important;box-sh
 .sticker,#tag,#menu #howbtn,#menu #langbtn,#menu #gfxbtn,#menu #rmodebtn,#menu #namebtn,#menu #lbbtn,#menu #vibbtn,#menu #installbtn{-webkit-text-stroke:4px var(--navy);paint-order:stroke fill}
 
 /* panels */
-#shop,#levels,#missions,#friends,#acct,#board,#namescreen,#search{background:#1a2756 repeating-linear-gradient(135deg,#ffffff09 0 14px,#0000 14px 28px);-webkit-backdrop-filter:none;backdrop-filter:none}
-#shop h2,#levels h2,#missions h2,#friends h2,#board h2,#acct h2,#namescreen h2,#search h2{color:var(--yel);font-size:34px;font-weight:800;letter-spacing:-.01em;text-shadow:0 3px 0 var(--cl)}
+#shop,#levels,#missions,#friends,#acct,#rec,#board,#namescreen,#search{background:#1a2756 repeating-linear-gradient(135deg,#ffffff09 0 14px,#0000 14px 28px);-webkit-backdrop-filter:none;backdrop-filter:none}
+#shop h2,#levels h2,#missions h2,#friends h2,#board h2,#acct h2,#rec h2,#namescreen h2,#search h2{color:var(--yel);font-size:34px;font-weight:800;letter-spacing:-.01em;text-shadow:0 3px 0 var(--cl)}
 #levels p,#shopmsg,#missions p{color:#cfd6f5}
 
 /* home */
@@ -453,6 +453,13 @@ body.touch .deskonly{display:none!important}
 #snd,#setbtn{z-index:9}
 #home:not([hidden]) #logo{margin-top:22px}
 @media (max-height:760px){#home{padding-top:58px;padding-bottom:16px;gap:6px}#home:not([hidden]) #logo{margin-top:20px;font-size:clamp(44px,14vw,66px)}#tag{font-size:14px!important}#menu{gap:7px}#menu #playbtn{padding:12px;font-size:26px}#menu #rushbtn,#menu #friendbtn,#menu #dailybtn,#menu #badgebtn{min-height:48px;padding:6px}#menu #levelbtn,#menu #misbtn,#menu #shopbtn{min-height:62px;padding:6px 4px}#menu #lbbtn{padding:8px}#menu #xbanner{padding:7px 10px;font-size:14px}}
+#rec{z-index:70}
+#rcode{font:800 17px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;width:250px;text-align:center;border:3px solid var(--sun);padding:8px;margin:0 0 10px;background:#fff;color:#10204a;text-transform:uppercase;user-select:text;-webkit-user-select:text;touch-action:auto}
+#rmsg{color:#ff9b9b;font-weight:700;min-height:1.4em}
+#rcodebig{font:800 21px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em;white-space:nowrap;background:#fff;color:#10204a;border:3px solid var(--sun);border-radius:12px;padding:14px 10px;user-select:all;-webkit-user-select:all}
+#rgo,#rdone{background:var(--sun);color:#1c1300;border:3px solid var(--navy);box-shadow:0 5px 0 var(--navy);padding:12px 34px}
+#rback,#rcopy,#arec{background:var(--cream)!important;color:var(--navy)!important;border:3px solid var(--navy);box-shadow:0 4px 0 var(--navy);padding:10px 28px}
+#aforgot{background:none;border:0;color:var(--yel);text-decoration:underline;font-size:14px;padding:6px}
 </style></head><body>
 <div id="wrap">
 <canvas id="c"></canvas>
@@ -521,8 +528,11 @@ body.touch .deskonly{display:none!important}
 <button id="nsave"></button><button id="ncancel"></button></div>
 <div id="acct" hidden><h2 id="ah"></h2><p id="ahelp"></p>
 <div id="aform"><input id="auser" maxlength="12" autocomplete="username" spellcheck="false" aria-label="Username"><input id="apass" type="password" maxlength="64" autocomplete="current-password" aria-label="Password">
-<p id="aterms"></p><p id="amsg" role="alert"></p><button id="alogin"></button><button id="asignup"></button><button id="aguest"></button></div>
-<div id="aout" hidden><p id="awho"></p><button id="alogout"></button><button id="adel"></button><button id="aclose"></button></div></div>
+<p id="aterms"></p><p id="amsg" role="alert"></p><button id="alogin"></button><button id="asignup"></button><button id="aforgot"></button><button id="aguest"></button></div>
+<div id="aout" hidden><p id="awho"></p><button id="arec"></button><button id="alogout"></button><button id="adel"></button><button id="aclose"></button></div></div>
+<div id="rec" hidden><h2 id="rh"></h2><p id="rhelp"></p>
+<div id="rform"><input id="ruser" maxlength="12" autocomplete="username" spellcheck="false" aria-label="Username"><input id="rcode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Recovery code"><input id="rpass" type="password" maxlength="64" autocomplete="new-password" aria-label="New password"><p id="rmsg" role="alert"></p><button id="rgo"></button><button id="rback"></button></div>
+<div id="rshow" hidden><p id="rcodebig"></p><button id="rcopy"></button><button id="rdone"></button></div></div>
 <div id="board" hidden><h2 id="bh"></h2><div id="bmode"><button data-m="all"></button><button data-m="week"></button></div><p id="bweek"></p><div id="btabs"><button data-b="best_rush"></button><button data-b="wins"></button><button data-b="best_score"></button></div><ol id="blist"></ol><p id="bmsg"></p><button id="bback"></button></div>
 <div id="screen" hidden><div id="card"><h1 id="t"></h1><p id="m"></p><button id="revivebtn" hidden></button><button id="setpause" hidden></button><button id="go">Play</button><button id="sharebtn" hidden></button><button id="cardbtn" hidden></button><p id="sharetext" hidden></p><button id="homebtn">Home</button></div></div>
 </div>
@@ -937,10 +947,10 @@ function restoreReal(){if(pvOn){skin=real.skin;trailIdx=real.trailIdx;petIdx=rea
 setTimeout(()=>{try{restorePremium()}catch(_){}},1500);
 
 // ---- About, legal, account deletion, restore purchases, Android back button
-const VER='35',SUPPORT_EMAIL='skyhopph@gmail.com';  // put your support e-mail here; it is shown in the Privacy Policy
+const VER='36',SUPPORT_EMAIL='skyhopph@gmail.com';  // put your support e-mail here; it is shown in the Privacy Policy
 const LEGAL={
  priv:()=>[L('Privacy Policy','Patakaran sa Privacy'),[
-  [L('What we collect','Ano ang kinokolekta'),L('If you create an account: your username and password (handled by Supabase Authentication; the password is stored hashed and we cannot read it), and your game progress: coins, skins, trails, pets, levels, stars, scores, badges and settings. Without an account, everything stays on your device.','Kapag gumawa ka ng account: ang username at password mo (hawak ng Supabase Authentication; naka-hash ang password at hindi namin ito mababasa), at ang progress mo: coins, skins, trails, pets, level, stars, score, badges at settings. Kung walang account, nasa device mo lang ang lahat.')],
+  [L('What we collect','Ano ang kinokolekta'),L('If you create an account: your username and password (handled by Supabase Authentication; the password is stored hashed and we cannot read it), a recovery code if you use one (only a scrambled hash of it is stored, so a forgotten password can be reset), and your game progress: coins, skins, trails, pets, levels, stars, scores, badges and settings. Without an account, everything stays on your device.','Kapag gumawa ka ng account: ang username at password mo (hawak ng Supabase Authentication; naka-hash ang password at hindi namin ito mababasa), recovery code kung gagamitin mo (hash lang nito ang naka-store para mapalitan ang nakalimutang password), at ang progress mo: coins, skins, trails, pets, level, stars, score, badges at settings. Kung walang account, nasa device mo lang ang lahat.')],
   [L('Online play','Online play'),L('Race and "With friends" connect players directly (peer to peer, using PeerJS and Google STUN servers). Players in the same match can therefore see your username, your skin and your IP address, as with any peer to peer connection. Only play online if you are comfortable with that.','Ang Race at "With friends" ay direktang nagkokonekta sa mga player (peer to peer, gamit ang PeerJS at Google STUN servers). Kaya makikita ng mga kasama mo sa match ang username, skin at IP address mo, tulad ng anumang peer to peer. Mag-online lang kung ayos ito sa iyo.')],
   [L('Leaderboards','Leaderboard'),L('Your username and best scores are shown publicly on the leaderboards. Your fastest Race is saved as a replay (your ball positions during the race) and shown to other players as a "ghost" with your username.','Ang username at best score mo ay makikita ng lahat sa leaderboard. Ang pinakamabilis mong Race ay sine-save bilang replay (posisyon ng bola mo) at ipinapakita sa ibang player bilang "ghost" kasama ang username mo.')],
   [L('Purchases','Mga bili'),L('Premium skins are paid with Google Play. Payment details are handled by Google; we never see them.','Ang premium skins ay binabayaran sa Google Play. Ang Google ang humahawak ng payment details; hindi namin ito nakikita.')],
@@ -1296,12 +1306,54 @@ const acctErr=e=>e&&e.taken?L('That username is already taken. Pick another one.
  :e&&e.message==='pass'?L('Password needs at least 6 characters.','Kailangan ng hindi bababa sa 6 na character ang password.')
  :e&&e.message==='name'?nameBad()
  :L('Could not reach the game server. Check your internet and try again.','Hindi maabot ang game server. I-check ang internet at subukan ulit.');
+
+let recAfter=null,recArm=0,recHold=false;
+const recKey=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function recShow(code,after,reset){recAfter=after||null;
+ $('rh').textContent=reset?L('Password changed','Napalitan ang password'):L('Your recovery code','Recovery code mo');
+ $('rhelp').textContent=(reset?L('You are logged in. Here is a NEW recovery code; the old one no longer works. ','Naka-log in ka na. Ito ang BAGONG recovery code; hindi na gagana ang luma. '):'')+L('If you ever forget your password, this code is the only way to get your account back. Take a screenshot or write it down.','Kapag nakalimutan mo ang password, ito lang ang paraan para maibalik ang account mo. I-screenshot o isulat mo.');
+ $('rcodebig').textContent=code;$('rcopy').textContent=L('Copy code','Kopyahin');$('rdone').textContent=L('I saved it','Na-save ko na');
+ $('rform').hidden=true;$('rshow').hidden=false;$('rec').hidden=false;$('snd').hidden=true}
+function recForm(){$('rh').textContent=L('Forgot password','Nakalimutan ang password');
+ $('rhelp').textContent=L('Enter your username, the recovery code you saved, and a new password.','Ilagay ang username, ang recovery code na na-save mo, at bagong password.');
+ $('ruser').placeholder=L('Username','Username');$('rcode').placeholder='XXXX-XXXX-XXXX-XXXX';$('rpass').placeholder=L('New password','Bagong password');
+ $('rgo').textContent=L('Set new password','Palitan ang password');$('rback').textContent=L('Back','Bumalik');
+ $('ruser').value=clean($('auser').value);$('rcode').value='';$('rpass').value='';$('rmsg').textContent='';
+ $('rform').hidden=false;$('rshow').hidden=true;$('rec').hidden=false}
+function recClose(){$('rec').hidden=true;if($('acct').hidden&&$('friends').hidden&&$('search').hidden)$('snd').hidden=false}
+$('aforgot').onclick=recForm;$('rback').onclick=recClose;
+$('rdone').onclick=()=>{recHold=false;recClose();setTimeout(dailyCheck,350);const d=recAfter;recAfter=null;if(d)d()};
+$('rcopy').onclick=async()=>{const c=$('rcodebig').textContent;try{await navigator.clipboard.writeText(c);toast(L('Copied','Na-copy'))}catch(_){toast(L('Press and hold the code to copy it','Pindutin nang matagal ang code para kopyahin'))}};
+for(const id of['ruser','rcode','rpass'])$(id).addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('rgo').click()});
+let recBusy=false;
+$('rgo').onclick=async()=>{if(recBusy)return;const u=clean($('ruser').value),c=recKey($('rcode').value),p=$('rpass').value,m=$('rmsg');
+ if(!nameOk(u)){m.textContent=acctErr({message:'name'});return}
+ if(c.length!==16){m.textContent=L('The recovery code has 16 letters and numbers.','May 16 na letra at numero ang recovery code.');return}
+ if(p.length<6){m.textContent=acctErr({message:'pass'});return}
+ recBusy=true;m.textContent=L('Please wait…','Sandali lang…');
+ try{const r=await api('/rest/v1/rpc/reset_with_code',{method:'POST',auth:false,body:{uname:u,code:c,newpass:p}});
+  if(r==='bad'){m.textContent=L('Wrong username or recovery code.','Mali ang username o recovery code.')}
+  else if(r==='locked'){m.textContent=L('Too many wrong tries. Try again in 30 minutes.','Masyadong maraming mali. Subukan ulit pagkalipas ng 30 minuto.')}
+  else if(r==='pass'){m.textContent=acctErr({message:'pass'})}
+  else if(typeof r==='string'&&r.length>=16){
+   const email=await mailOf(u);const j=await api('/auth/v1/token?grant_type=password',{method:'POST',auth:false,body:{email,password:p}});
+   setSess(j);myName=u;await loadProfile();put('skyhop-name',myName);nameLabels();$('acct').hidden=true;
+   const d=acctDone;acctDone=null;recShow(r,d,true);toast(L('Welcome back, ','Welcome back, ')+myName+'!')}
+  else m.textContent=acctErr({})}
+ catch(e){m.textContent=e&&e.status===404?L('Password recovery is not set up on the server yet. Email '+SUPPORT_EMAIL+' for help.','Hindi pa naka-set up ang recovery sa server. Mag-email sa '+SUPPORT_EMAIL+' para matulungan.'):acctErr(e)}
+ recBusy=false};
+$('arec').onclick=async()=>{if(!sess)return;
+ if(!recArm){recArm=setTimeout(()=>{recArm=0;recUI()},6000);$('arec').textContent=L('Tap again: any old code stops working','Pindutin ulit: titigil ang lumang code');return}
+ clearTimeout(recArm);recArm=0;recUI();
+ try{const c=await api('/rest/v1/rpc/make_recovery',{method:'POST',body:{}});recShow(c,null,false)}
+ catch(e){toast(e&&e.status===404?L('Recovery is not set up on the server yet.','Hindi pa naka-set up ang recovery sa server.'):acctErr(e))}};
+function recUI(){$('arec').textContent=L('Recovery code','Recovery code');$('aforgot').textContent=L('Forgot password?','Nakalimutan ang password?')}
 let acctDone=null,busy=false;
 function openAcct(msg,done){acctDone=done||null;const on=!!sess;$('aform').hidden=on;$('aout').hidden=!on;
  $('ah').textContent=on?L('Your account','Account mo'):L('Log in or sign up','Mag-log in o mag-sign up');
  $('ahelp').textContent=on?'':L('Your username is yours alone. Your coins, skins, levels and scores are saved to it.','Sa'+' iyo lang ang username mo. Naka-save dito ang coins, skins, levels at score mo.');
  $('awho').textContent=on?L('Logged in as ','Naka-log in bilang ')+myName:'';$('amsg').textContent=msg||'';$('apass').value='';$('auser').value=on?'':(nameOk(myName)?myName:'');
- $('aguest').hidden=!!done;$('acct').hidden=false;$('snd').hidden=true}
+ recUI();$('aguest').hidden=!!done;$('acct').hidden=false;$('snd').hidden=true}
 function closeAcct(){setTimeout(dailyCheck,350);$('acct').hidden=true;if($('friends').hidden&&$('search').hidden)$('snd').hidden=false}
 async function doAuth(kind){if(busy)return;const u=clean($('auser').value),p=$('apass').value;
  if(!nameOk(u)){$('amsg').textContent=acctErr({message:'name'});return}
@@ -1319,7 +1371,9 @@ async function doAuth(kind){if(busy)return;const u=clean($('auser').value),p=$('
    else{try{await api('/rest/v1/rpc/create_profile',{method:'POST',body:{uname:u,p:progress()}})}catch(e){clearSess();if(/23505|duplicate|taken/i.test(e.message+(e.code||'')))e.taken=true;throw e}await loadProfile()}
   }else{
    const j=await api('/auth/v1/token?grant_type=password',{method:'POST',auth:false,body:{email,password:p}});setSess(j);myName=u;await loadProfile()}
-  put('skyhop-name',myName);closeAcct();nameLabels();toast(L('Welcome, ','Maligayang pagdating, ')+myName+'!');const d=acctDone;acctDone=null;if(d)d()
+  put('skyhop-name',myName);if(kind==='up')recHold=true;closeAcct();nameLabels();toast(L('Welcome, ','Maligayang pagdating, ')+myName+'!');const d=acctDone;acctDone=null;let rc=null;if(kind==='up'){try{rc=await api('/rest/v1/rpc/make_recovery',{method:'POST',body:{}})}catch(_){}}
+  else{try{if(!localStorage.getItem('skyhop-recn')){localStorage.setItem('skyhop-recn','1');setTimeout(()=>toast(L('Tip: get a recovery code in Settings > Account','Tip: kumuha ng recovery code sa Settings > Account')),3200)}}catch(_){}}
+  if(rc)recShow(rc,d,false);else{recHold=false;if(kind==='up')dailyCheck();if(d)d()}
  }catch(e){if(e.status===400&&kind==='in')e.message='invalid credentials';$('amsg').textContent=acctErr(e)}
  busy=false}
 $('alogin').onclick=()=>doAuth('in');$('asignup').onclick=()=>doAuth('up');
@@ -1782,7 +1836,7 @@ $('xbanner').onclick=()=>{shopTab=0;$('shopbtn').click()};
 // daily reward
 const DAYS=[10,15,20,25,30,40,75];
 function dailyState(){const t=dayKey();if(daily.last===t)return{claimed:true};const streak=daily.last===dayKey(new Date(Date.now()-864e5))?daily.streak:0;return{claimed:false,streak,idx:streak%7,t}}
-function dailyCheck(){if(tut>=0||state!=='menu')return;const st=dailyState();if(st.claimed||!$('daily').hidden||!$('acct').hidden||!$('friends').hidden||!$('namescreen').hidden)return;
+function dailyCheck(){if(tut>=0||state!=='menu'||recHold||!$('rec').hidden)return;const st=dailyState();if(st.claimed||!$('daily').hidden||!$('acct').hidden||!$('friends').hidden||!$('namescreen').hidden)return;
  const bonus=XMAS()?10:0,box=$('drow');box.textContent='';
  DAYS.forEach((v,i)=>{const e=document.createElement('div');e.className='dday'+(i<st.idx?' done':i===st.idx?' today':'')+(i===6?' big':'');
   const a=document.createElement('small'),b=document.createElement('b');a.textContent=L('Day ','Araw ')+(i+1);b.textContent=v+bonus;e.append(a,b);box.appendChild(e)});
