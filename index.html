@@ -937,7 +937,7 @@ function restoreReal(){if(pvOn){skin=real.skin;trailIdx=real.trailIdx;petIdx=rea
 setTimeout(()=>{try{restorePremium()}catch(_){}},1500);
 
 // ---- About, legal, account deletion, restore purchases, Android back button
-const VER='34',SUPPORT_EMAIL='skyhopph@gmail.com';  // put your support e-mail here; it is shown in the Privacy Policy
+const VER='35',SUPPORT_EMAIL='skyhopph@gmail.com';  // put your support e-mail here; it is shown in the Privacy Policy
 const LEGAL={
  priv:()=>[L('Privacy Policy','Patakaran sa Privacy'),[
   [L('What we collect','Ano ang kinokolekta'),L('If you create an account: your username and password (handled by Supabase Authentication; the password is stored hashed and we cannot read it), and your game progress: coins, skins, trails, pets, levels, stars, scores, badges and settings. Without an account, everything stays on your device.','Kapag gumawa ka ng account: ang username at password mo (hawak ng Supabase Authentication; naka-hash ang password at hindi namin ito mababasa), at ang progress mo: coins, skins, trails, pets, level, stars, score, badges at settings. Kung walang account, nasa device mo lang ang lahat.')],
@@ -1721,7 +1721,7 @@ function render(){
  gl.disable(gl.BLEND);
  if(race&&state!=='menu')for(const b of bots){M=7;const al=b.ghost?.5:1;if(!b.ghost)ink(smooth,b.x,b.y,b.z,.5,.5,.5,.07);const pt=b.skin===undefined?0:SKINS[b.skin][3];P=pt;draw(smooth,b.x,b.y,b.z,.5,.5,.5,b.c,.1,0,al,b.z*2);P=0;if(!pt)draw(cube,b.x,b.y,b.z,1.02,.14,.14,[1,1,1],.3,0,al,b.z*2);draw(octa,b.x,b.y+1.15+Math.sin(time*5+b.ph)*.1,b.z,.2,b.stun?.08:.22,.2,b.c,1,time*3)}
  M=7;const q=me.sq||0,wd=.5*(1+q*.6),ht=.5*(1-q),by=me.y+(ht-.5);ink(smooth,me.x,by,me.z,wd,ht,wd,.07);
- const sk2=SKINS[skin];P=sk2[3];draw(smooth,me.x,by,me.z,wd,ht,wd,sk2[2],.05,0,1,Math.abs(q)>.08?0:me.roll);P=0;faceDraw(by,wd,ht,sk2);hatDraw(by,wd,ht);
+ const sk2=SKINS[skin];P=sk2[3];draw(smooth,me.x,by,me.z,wd,ht,wd,sk2[2],.05,0,1,Math.abs(q)>.08?0:me.roll);P=0;updFace();facing(()=>{faceDraw(by,wd,ht,sk2);hatDraw(by,wd,ht)});
  if(sk2[3]===0)draw(cube,me.x,me.y,me.z,1.02,.14,.14,[1,.97,.85],.3,0,1,me.roll);
  if(sk2[3]===4){for(const o of[-.17,.17])draw(smooth,me.x+o,me.y+.14,me.z+.47,.07,.1,.04,[.1,.08,.16],1);
   for(let k=-3;k<=3;k++)draw(smooth,me.x+k*.065,me.y-.17+k*k*.011,me.z+.48,.045,.045,.03,[.1,.08,.16],1)}
@@ -2020,6 +2020,11 @@ function hatDraw(by,wd,ht){const h=HATS[hatIdx];if(!h||!h[3])return;const k=h[3]
  else if(k==='santa'){pc(cone,x-wd*.05,top-ht*.08,z,wd*.62,ht*1.0,wd*.62,[.9,.22,.27]);pc(cyl,x,top-ht*.2,z,wd*1.15,ht*.16,wd*1.15,[1,1,1]);pc(ball,x+wd*.1,top+ht*.88,z,wd*.14,wd*.14,wd*.14,[1,1,1])}
  else if(k==='wizard'){pc(cyl,x,top-ht*.12,z,wd*1.9,ht*.07,wd*1.9,[.35,.24,.72]);pc(cone,x,top-ht*.08,z,wd*.7,ht*1.5,wd*.7,[.43,.3,.82]);draw(ball,x,top+ht*.35,z+wd*.62,wd*.1,wd*.1,wd*.06,[1,.82,.25],.6)}
  else if(k==='crown'){pc(cyl,x,top-ht*.12,z,wd*1.05,ht*.3,wd*1.05,[1,.82,.25],.3);for(let i=0;i<5;i++){const a=i/5*6.283;pc(cone,x+Math.cos(a)*wd*.4,top+ht*.18,z+Math.sin(a)*wd*.4,wd*.13,ht*.26,wd*.13,[1,.82,.25],.3)}draw(ball,x,top+ht*.06,z+wd*.5,wd*.09,wd*.09,wd*.06,[.9,.22,.27],.6)}}
+// the face (and hat) turn toward the direction the ball is moving: running away from the camera shows its back
+let fAng=0,fT=0;
+function updFace(){const dt=Math.min(.1,Math.max(0,time-fT));fT=time;if(state==='menu'){fAng=0;return}
+ const sp=Math.hypot(me.vx,me.vz||0),tg=sp>1.5?Math.atan2(me.vx,me.vz):0;let d=tg-fAng;d=Math.atan2(Math.sin(d),Math.cos(d));fAng+=d*Math.min(1,dt*9)}
+function facing(fn){const o=draw,a=fAng,c=Math.cos(a),s=Math.sin(a);draw=function(g,x,y,z,sx,sy,sz,col,glow,ry,al,rx){const dx=x-me.x,dz=z-me.z;return o(g,me.x+dx*c+dz*s,y,me.z-dx*s+dz*c,sx,sy,sz,col,glow,(ry||0)+a,al,rx)};try{fn()}finally{draw=o}}
 function faceDraw(by,wd,ht,sk){if(!faceOn||sk[3]===4)return;
  const sp=Math.hypot(me.vx,me.vz||0),air=!me.on,mood=window.__mood||(me.kb>0?'hurt':me.dash>0?'dash':air&&me.vy<-5?'fall':sp>4?'run':air&&me.vy>4?'up':'idle');
  const look=Math.max(-.1,Math.min(.1,me.vx*.03)),blink=Math.sin(time*1.9+1)>.965?.12:1,ex=wd*.34,ey=by+ht*.16,ez=me.z+wd*.9,dk=[.08,.06,.16];
