@@ -78,14 +78,14 @@ body{background:linear-gradient(var(--sky1),var(--sky2) 70%,#cfe0ec);color:var(-
 #friends button:disabled{opacity:.4}
 #codein{font:700 26px monospace;letter-spacing:.2em;width:180px;text-align:center;text-transform:uppercase;border-radius:12px;border:3px solid #4da8ff;padding:8px;background:#fff;color:#10204a;user-select:text;-webkit-user-select:text;touch-action:auto}
 #code{font:700 44px monospace;letter-spacing:.18em;margin:0 0 8px;user-select:text;-webkit-user-select:text}
-#plist i{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:8px;vertical-align:-3px;border:2px solid #fff}
+#legalbody .llinks{display:flex;flex-direction:column;gap:10px;margin:2px 0 14px}#legalbody .llinks a{display:block;background:#ffd23f;color:#14213d;font-weight:800;text-align:center;text-decoration:none;padding:11px 14px;border-radius:12px;box-shadow:0 4px 0 #0e1630}#plist i{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:8px;vertical-align:-3px;border:2px solid #fff}
 #netback{background:#ffffff2b!important;color:var(--ink)!important}
 #home{overflow:auto}
 #namein,#auser,#apass{font:700 18px system-ui,sans-serif;width:200px;text-align:center;border-radius:12px;border:3px solid #ffd23f;padding:8px;margin:6px 0 10px;background:#fff;color:#10204a;user-select:text;-webkit-user-select:text;touch-action:auto}
 #tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #tags span{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;background:#14213dd9;border-radius:999px;padding:1px 9px;font-weight:700;font-size:13px}
-#emos{position:absolute;left:12px;top:90px;display:flex;flex-direction:column;gap:8px}
-#vrow{display:flex;gap:10px;justify-content:center;margin:8px 0}#vrow .vbtn,#emos .vbtn{padding:0;display:flex;align-items:center;justify-content:center}#vrow .vbtn{width:52px;height:44px;font-size:22px;border-radius:12px;border:2px solid #fff;background:#0e1e30}.vbtn.on{background:#1f8a4c!important}#emos button{width:44px;height:44px;font-size:22px;background:#0e1e3099;touch-action:none}
+#emos{position:absolute;left:10px;top:80px;display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;max-width:260px}#emos .emo{display:none;order:5}#emos.open .emo{display:block}#emos .vbtn,#emos .etog{order:1}
+#vrow{display:flex;gap:10px;justify-content:center;margin:8px 0}#vrow .vbtn,#emos .vbtn{padding:0;display:flex;align-items:center;justify-content:center}#vrow .vbtn{width:52px;height:44px;font-size:22px;border-radius:12px;border:2px solid #fff;background:#0e1e30}.vbtn.on{background:#1f8a4c!important}#tags i{display:inline-flex;vertical-align:middle;margin-right:4px}#tags .ei{width:22px;height:22px}#emos .ei,#vrow .ei{width:22px;height:22px;pointer-events:none}#tags span:has(i){font-size:13px}#emos button{width:38px;height:38px;font-size:19px;opacity:.88;background:#0e1e3099;touch-action:none}
 #howbtn,#langbtn,#gfxbtn{padding:8px 12px!important}
 #gfxbtn{background:#14213de6;color:var(--ink);font-size:14px}
 #search{position:absolute;inset:0;background:#10204ae6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;z-index:4}
@@ -886,7 +886,7 @@ function restoreReal(){if(pvOn){skin=real.skin;trailIdx=real.trailIdx;petIdx=rea
 setTimeout(()=>{try{restorePremium()}catch(_){}},1500);
 
 // ---- About, legal, account deletion, restore purchases, Android back button
-const VER='22',SUPPORT_EMAIL='skyhopph@gmail.com';  // put your support e-mail here; it is shown in the Privacy Policy
+const VER='25',SUPPORT_EMAIL='skyhopph@gmail.com';  // put your support e-mail here; it is shown in the Privacy Policy
 const LEGAL={
  priv:()=>[L('Privacy Policy','Patakaran sa Privacy'),[
   [L('What we collect','Ano ang kinokolekta'),L('If you create an account: your username and password (handled by Supabase Authentication; the password is stored hashed and we cannot read it), and your game progress: coins, skins, trails, pets, levels, stars, scores, badges and settings. Without an account, everything stays on your device.','Kapag gumawa ka ng account: ang username at password mo (hawak ng Supabase Authentication; naka-hash ang password at hindi namin ito mababasa), at ang progress mo: coins, skins, trails, pets, level, stars, score, badges at settings. Kung walang account, nasa device mo lang ang lahat.')],
@@ -903,10 +903,11 @@ const LEGAL={
   [L('Purchases','Mga bili'),L('Premium skins are one-time purchases on Google Play and are cosmetic only. Refunds follow Google Play rules.','Isang beses lang ang bayad sa premium skins sa Google Play at pampaganda lang ito. Sumusunod ang refund sa patakaran ng Google Play.')],
   [L('No warranty','Walang garantiya'),L('The game is provided as is. Progress, scores and the online service may change or stop without notice.','Ibinibigay ang laro kung ano ito. Maaaring magbago o huminto ang progress, score at online service nang walang abiso.')]]],
  cred:()=>[L('Credits','Credits'),[
-  [L('Made with','Gawa gamit ang'),L('Skyhop was made by its creator with the help of Claude (Anthropic).','Ginawa ang Skyhop ng may-ari nito sa tulong ni Claude (Anthropic).')],
+  [L('Made by','Gawa ni'),L('Skyhop is made and run by one person in the Philippines. Say hi, send feedback or report a problem:','Ang Skyhop ay gawa at pinapatakbo ng isang tao sa Pilipinas. Mag-hi, magbigay ng feedback o mag-report ng problema:')],
+  ['',[['Skyhop on Facebook','https://www.facebook.com/profile.php?id=61598206343631'],[L('Creator on Facebook','Creator sa Facebook'),'https://www.facebook.com/profile.php?id=61594156262034']]],
   [L('Font','Font'),'Bricolage Grotesque, SIL Open Font License 1.1.'],
   [L('Services','Serbisyo'),'Supabase (accounts, saves, leaderboards), PeerJS (online matches).']]]};
-function legalOpen(k){const [t,secs]=LEGAL[k]();$('legalh').textContent=t;const b=$('legalbody');b.textContent='';for(const [h,p] of secs){const a=document.createElement('h3'),q=document.createElement('p');a.textContent=h;q.textContent=p;b.append(a,q)}$('legalback').textContent=L('Back','Bumalik');$('legal').hidden=false;$('legal').scrollTop=0}
+function legalOpen(k){const [t,secs]=LEGAL[k]();$('legalh').textContent=t;const b=$('legalbody');b.textContent='';for(const [h,p] of secs){if(Array.isArray(p)){const w=document.createElement('div');w.className='llinks';for(const [lb,u] of p){const a=document.createElement('a');a.textContent=lb;a.href=u;a.target='_blank';a.rel='noopener noreferrer';w.append(a)}b.append(w);continue}const a=document.createElement('h3'),q=document.createElement('p');a.textContent=h;q.textContent=p;b.append(a,q)}$('legalback').textContent=L('Back','Bumalik');$('legal').hidden=false;$('legal').scrollTop=0}
 $('legalback').onclick=()=>{$('legal').hidden=true};
 function aboutUI(){const set=(i,en,tl)=>{$(i).textContent=L(en,tl)};set('g4','About','Tungkol');set('privbtn','Privacy Policy','Patakaran sa Privacy');set('termsbtn','Terms of Use','Mga Tuntunin');set('credbtn','Credits','Credits');set('acctbtn','Account','Account');set('adel','Delete my account','Burahin ang account ko');set('restorebtn','Restore purchases','I-restore ang mga bili');
  $('verline').textContent='Skyhop v'+VER;
@@ -1145,12 +1146,25 @@ const cast=(d,but)=>{for(const c of conns)if(c!==but)send(c,d)};
 const clean=v=>typeof v==='string'?v.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,12):'';
 let myName=clean(get('skyhop-name')||'');
 const pname=id=>{const r=roster.find(r=>r.id===id);return r&&r.name?r.name:L('Player ','Manlalaro ')+(id+1)};
-const EMO=['😂','😡','👍','🔥','😮','🎉'];let emoWait=0;
-function showEmo(id,e){const b=bots.find(o=>o.id===id);if(b&&EMO[e]){b.emo=EMO[e];b.emoT=performance.now()+2000}}
-function sendEmo(e){const now=performance.now();if(!online||state!=='play'||now<emoWait)return;emoWait=now+1000;mine={emo:EMO[e],t:now+2000};tone(600+e*150,.15,'square',.08,900+e*150);
+const EI={
+ laugh:'<circle cx="12" cy="12" r="9" fill="#ffd23f"/><path d="M7.5 10.5q1.5-1.7 3 0M13.5 10.5q1.5-1.7 3 0" fill="none"/><path d="M7 14h10a5 5 0 01-10 0z" fill="#fff"/><path d="M4.6 11.5c-1 1.5-1 2.6 0 2.6s1-1.1 0-2.6z" fill="#4fe0ff" stroke-width="1.2"/>',
+ mad:'<circle cx="12" cy="12" r="9" fill="#ff6b35"/><path d="M6.5 8.5l4 2M17.5 8.5l-4 2" fill="none"/><circle cx="9" cy="12.5" r="1" fill="#14213d" stroke="none"/><circle cx="15" cy="12.5" r="1" fill="#14213d" stroke="none"/><path d="M8 17q4-3 8 0" fill="none"/>',
+ like:'<path d="M3 11h4v9H3z" fill="#4da8ff"/><path d="M7 11l4-7c2 0 3 1.5 2.5 3.5L13 10h6a2 2 0 011.9 2.6l-1.8 6A2 2 0 0117.2 20H7z" fill="#ffd23f"/>',
+ fire:'<path d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-4 3-7 1 1 1.5 2 2 3 1-2 1-5 1-8z" fill="#ff6b35"/><path d="M12 20a3 3 0 01-3-3c0-1.6 1.4-2.2 2-3.6 1 1 4 2 4 3.6a3 3 0 01-3 3z" fill="#ffd23f" stroke="none"/>',
+ wow:'<circle cx="12" cy="12" r="9" fill="#ffd23f"/><path d="M7 7.5q2-1.5 3.5 0M13.5 7.5q2-1.5 3.5 0" fill="none"/><circle cx="9" cy="11" r="1" fill="#14213d" stroke="none"/><circle cx="15" cy="11" r="1" fill="#14213d" stroke="none"/><ellipse cx="12" cy="16.2" rx="2.2" ry="3" fill="#14213d"/>',
+ party:'<path d="M4 20l5-13 8 8z" fill="#ff6b35"/><path d="M7 14l5 5" fill="none" stroke-width="1.5"/><circle cx="16" cy="5.5" r="1.5" fill="#4fe0ff"/><circle cx="20" cy="10" r="1.4" fill="#ffd23f"/><path d="M13 4l.5 2.5M19 4.5l-2 1.5" fill="none" stroke-width="1.6"/>',
+ chat:'<path d="M4 5h16a1 1 0 011 1v9a1 1 0 01-1 1h-8l-5 4v-4H4a1 1 0 01-1-1V6a1 1 0 011-1z" fill="#fff"/><path d="M7 9h10M7 12h6" fill="none"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3" fill="#ff4b6e"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M8.5 21h7" fill="none"/>',
+ micoff:'<rect x="9" y="3" width="6" height="11" rx="3" fill="#aab4c4"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M8.5 21h7" fill="none"/><path d="M4 4l16 16" stroke="#ff4b6e" stroke-width="2.6" fill="none"/>',
+ spk:'<path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11" fill="none"/>',
+ spkoff:'<path d="M4 9h4l5-4v14l-5-4H4z" fill="#aab4c4"/><path d="M16 9l5 6M21 9l-5 6" stroke="#ff4b6e" stroke-width="2.4" fill="none"/>'};
+const esv=k=>'<svg class="ei" viewBox="0 0 24 24" aria-hidden="true" stroke="#14213d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'+EI[k]+'</svg>';
+const EMO=['laugh','mad','like','fire','wow','party'];let emoWait=0;
+function showEmo(id,e){const b=bots.find(o=>o.id===id);if(b&&EMO[e]){b.emo=e;b.emoT=performance.now()+2000}}
+function sendEmo(e){const now=performance.now();if(!online||state!=='play'||now<emoWait)return;emoWait=now+1000;mine={emo:e,t:now+2000};tone(600+e*150,.15,'square',.08,900+e*150);
  const m={t:'e',e,id:myId};if(isHost)cast(m);else send(hostConn,m)}
 let mine=null,view=null;
-EMO.forEach((ch,i)=>{const b=document.createElement('button');b.textContent=ch;b.setAttribute('aria-label','Emoji '+ch);b.addEventListener('pointerdown',e=>{e.preventDefault();sendEmo(i)});$('emos').appendChild(b)});
+EMO.forEach((ch,i)=>{const b=document.createElement('button');b.innerHTML=esv(ch);b.setAttribute('aria-label','Emote '+ch);b.addEventListener('pointerdown',e=>{e.preventDefault();sendEmo(i)});b.className='emo';b.addEventListener('pointerup',()=>$('emos').classList.remove('open'));$('emos').appendChild(b)});
 const nameOk=v=>{v=clean(v);return v.length>=3&&/^[\p{L}\p{N}_ -]+$/u.test(v)&&!/^(player|manlalaro)\s*\d*$/i.test(v)};
 const nameKey=v=>[...clean(v).toLowerCase().replace(/\s+/g,' ')].map(c=>c.codePointAt(0).toString(36)).join('_');
 let claim=null,nameDone=null;
@@ -1275,11 +1289,11 @@ $('lbbtn').onclick=openBoard;
 $('bback').onclick=()=>{$('board').hidden=true;$('home').hidden=false;$('snd').hidden=false};
 [...$('btabs').children].forEach(b=>b.onclick=()=>{boardCol=b.dataset.b;boardLoad()});
 function tags(){const box=$('tags'),on=online&&state==='play'&&view;box.hidden=!on;$('emos').hidden=!on;if(!on)return;
- const list=[...bots.map(b=>({x:b.x,y:b.y,z:b.z,name:pname(b.id),emo:performance.now()<b.emoT?b.emo:''})),{x:me.x,y:me.y,z:me.z,name:'',emo:mine&&performance.now()<mine.t?mine.emo:''}];
+ const list=[...bots.map(b=>({x:b.x,y:b.y,z:b.z,name:pname(b.id),emo:performance.now()<b.emoT?b.emo:-1})),{x:me.x,y:me.y,z:me.z,name:'',emo:mine&&performance.now()<mine.t?mine.emo:-1}];
  while(box.children.length<list.length)box.appendChild(document.createElement('span'));
  [...box.children].forEach((el,i)=>{const p=list[i];if(!p){el.hidden=true;return}const{f,asp,c,s,tx,ty,tz}=view,y=p.y+1.25,w=-s*y-c*p.z-tz;
-  const px=(f/asp*(p.x+tx))/w,py=(f*c*y-f*s*p.z+f*ty)/w,text=(p.emo?p.emo+' ':'')+p.name;
-  el.hidden=!text||w<1||w>60;if(el.hidden)return;if(el.textContent!==text)el.textContent=text;
+  const px=(f/asp*(p.x+tx))/w,py=(f*c*y-f*s*p.z+f*ty)/w,text=p.name,key=p.emo+'|'+text;
+  el.hidden=(!text&&p.emo<0)||w<1||w>60;if(el.hidden)return;if(el.dataset.k!==key){el.dataset.k=key;el.textContent='';if(p.emo>=0){const ic_=document.createElement('i');ic_.innerHTML=esv(EMO[p.emo]);el.appendChild(ic_)}if(text)el.appendChild(document.createTextNode(text))}
   el.style.left=(px+1)/2*cv.clientWidth+'px';el.style.top=(1-py)/2*cv.clientHeight+'px'})}
 
 // ---- voice chat (friend rooms only) ----
@@ -1300,10 +1314,10 @@ async function micToggle(){
  vUI()}
 function deafToggle(){deaf=!deaf;for(const k in vAud)vAud[k].muted=deaf;vUI()}
 function vStop(){if(micStream)micStream.getTracks().forEach(t=>t.stop());micStream=null;micOn=false;vOut={};for(const k in vAud){vAud[k].srcObject=null;vAud[k].remove()}vAud={};vps={};vUI()}
-function vUI(){const show=vAllowed();for(const b of document.querySelectorAll('.vbtn')){b.hidden=!show;if(b.dataset.k==='m'){b.textContent=micOn?'🎤':'🎙️';b.classList.toggle('on',micOn);b.title=micOn?L('Mic on','Naka-on ang mic'):L('Mic off','Naka-off ang mic')}else{b.textContent=deaf?'🔇':'🔊';b.classList.toggle('on',!deaf)}}}
+function vUI(){const show=vAllowed();for(const b of document.querySelectorAll('.vbtn')){b.hidden=!show;if(b.dataset.k==='m'){b.innerHTML=esv(micOn?'mic':'micoff');b.classList.toggle('on',micOn);b.title=micOn?L('Mic on','Naka-on ang mic'):L('Mic off','Naka-off ang mic')}else{b.innerHTML=esv(deaf?'spkoff':'spk');b.classList.toggle('on',!deaf)}}}
 function vMake(parent,cls){for(const k of['m','d']){const b=document.createElement('button');b.className='vbtn '+cls;b.dataset.k=k;b.hidden=true;b.setAttribute('aria-label',k==='m'?'Microphone':'Mute others');
   b.addEventListener('pointerdown',e=>{e.preventDefault();k==='m'?micToggle():deafToggle()});parent.appendChild(b)}}
-vMake($('emos'),'g');
+(()=>{const t=document.createElement('button');t.className='etog';t.innerHTML=esv('chat');t.setAttribute('aria-label','Emotes');t.addEventListener('pointerdown',e=>{e.preventDefault();$('emos').classList.toggle('open')});$('emos').appendChild(t)})();vMake($('emos'),'g');
 (()=>{const w=document.createElement('div');w.id='vrow';$('netroom').insertBefore(w,$('netstart'));vMake(w,'l')})();
 function lobbyDraw(){vHook();vUI();if(micStream)vCallAll();
  $('netchoose').hidden=!!roomCode;$('netroom').hidden=!roomCode;if(!roomCode)return;
