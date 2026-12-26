@@ -460,6 +460,25 @@ body.touch .deskonly{display:none!important}
 #rgo,#rdone{background:var(--sun);color:#1c1300;border:3px solid var(--navy);box-shadow:0 5px 0 var(--navy);padding:12px 34px}
 #rback,#rcopy,#arec{background:var(--cream)!important;color:var(--navy)!important;border:3px solid var(--navy);box-shadow:0 4px 0 var(--navy);padding:10px 28px}
 #aforgot{background:none;border:0;color:var(--yel);text-decoration:underline;font-size:14px;padding:6px}
+/* v37 menu: one clear main button, calm secondary, one tidy dock */
+#menu{grid-template-columns:repeat(10,1fr);gap:9px;max-width:360px}
+#menu #best{order:1;grid-column:span 5;font-size:14px;white-space:nowrap}
+#menu #wallet{order:2;grid-column:span 3;font-size:14px;white-space:nowrap;padding:6px 8px}
+#menu #lbbtn{order:3;grid-column:span 2;font-size:0;padding:0;gap:0;min-height:0;align-self:stretch}
+#menu #lbbtn::before{width:24px;height:24px;background:var(--navy)}
+#menu #xbanner{order:4;grid-column:span 10;background:rgba(20,33,61,.84);color:var(--yel);border:2px solid rgba(255,210,63,.5);border-radius:14px;box-shadow:none;font-size:12px;font-weight:700;padding:7px 8px;line-height:1.15;text-shadow:none}
+#menu #playbtn{order:5;grid-column:span 10;min-height:64px;font-size:30px;background-color:var(--yel);background-image:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.7) 50%,transparent 65%);background-size:250% 100%;background-repeat:no-repeat;background-position:150% 0}
+#menu #rushbtn{order:6}#menu #friendbtn{order:7}
+#menu #rushbtn,#menu #friendbtn{grid-column:span 5;min-height:52px;font-size:16px;background:#22316b;color:var(--cream);border:3px solid var(--navy);box-shadow:0 5px 0 var(--navy)}
+#menu #rushbtn::before{background:#ff8a3d}#menu #friendbtn::before{background:#5db6ff}
+#menu #levelbtn{order:8}#menu #misbtn{order:9}#menu #shopbtn{order:10}#menu #dailybtn{order:11}#menu #badgebtn{order:12}
+#menu #levelbtn,#menu #misbtn,#menu #shopbtn,#menu #dailybtn,#menu #badgebtn{grid-column:span 2;flex-direction:column;gap:3px;min-height:66px;padding:9px 0 6px;font-size:11px;letter-spacing:-.01em;white-space:nowrap;font-weight:800;background:var(--cream);color:var(--navy);border:3px solid var(--navy);box-shadow:0 4px 0 var(--navy);border-radius:14px}
+#menu #levelbtn::before,#menu #misbtn::before,#menu #shopbtn::before,#menu #dailybtn::before,#menu #badgebtn::before{width:26px;height:26px}
+#menu #levelbtn::before{background:#2f9e44}#menu #misbtn::before{background:#e0457b}#menu #shopbtn::before{background:#7c5cd6}#menu #dailybtn::before{background:#14a394}#menu #badgebtn::before{background:#e08a00}
+#menu #dailybtn.done{opacity:.62}
+@media (max-height:700px){#menu #playbtn{min-height:54px;font-size:26px}#menu #levelbtn,#menu #misbtn,#menu #shopbtn,#menu #dailybtn,#menu #badgebtn{min-height:58px}}
+@keyframes shine{0%,62%{background-position:150% 0}100%{background-position:-50% 0}}
+@media (prefers-reduced-motion:no-preference){#home:not([hidden]) #menu #playbtn{animation:pop .5s cubic-bezier(.34,1.56,.64,1) .17s both,pulse 2.6s ease-in-out 1s infinite,shine 3.8s ease-in-out 1.4s infinite}}
 </style></head><body>
 <div id="wrap">
 <canvas id="c"></canvas>
@@ -947,7 +966,7 @@ function restoreReal(){if(pvOn){skin=real.skin;trailIdx=real.trailIdx;petIdx=rea
 setTimeout(()=>{try{restorePremium()}catch(_){}},1500);
 
 // ---- About, legal, account deletion, restore purchases, Android back button
-const VER='36',SUPPORT_EMAIL='skyhopph@gmail.com';  // put your support e-mail here; it is shown in the Privacy Policy
+const VER='37',SUPPORT_EMAIL='skyhopph@gmail.com';  // put your support e-mail here; it is shown in the Privacy Policy
 const LEGAL={
  priv:()=>[L('Privacy Policy','Patakaran sa Privacy'),[
   [L('What we collect','Ano ang kinokolekta'),L('If you create an account: your username and password (handled by Supabase Authentication; the password is stored hashed and we cannot read it), a recovery code if you use one (only a scrambled hash of it is stored, so a forgotten password can be reset), and your game progress: coins, skins, trails, pets, levels, stars, scores, badges and settings. Without an account, everything stays on your device.','Kapag gumawa ka ng account: ang username at password mo (hawak ng Supabase Authentication; naka-hash ang password at hindi namin ito mababasa), recovery code kung gagamitin mo (hash lang nito ang naka-store para mapalitan ang nakalimutang password), at ang progress mo: coins, skins, trails, pets, level, stars, score, badges at settings. Kung walang account, nasa device mo lang ang lahat.')],
@@ -1055,7 +1074,7 @@ function applyLang(){
  document.documentElement.lang=lang==='tl'?'tl':'en';
  const set=(q,en,tl)=>{document.querySelector(q).textContent=L(en,tl)};
  set('#tag','Hop across the floating islands','Talon sa mga lumulutang na isla');
- set('#playbtn','Race','Karera');set('#dash','Dash','Dash');set('#misbtn','Missions','Missions');set('#misback','Back','Bumalik');set('#friendbtn','With friends','Kasama kaibigan');set('#fh','Play with friends','Laro kasama ang kaibigan');set('#create','Create a room','Gumawa ng room');set('#orjoin','or enter a friend\'s code','o ilagay ang code ng kaibigan');set('#join','Join','Sumali');set('#codelabel','Room code','Code ng room');set('#netback','Back','Bumalik');set('#gfxbtn',lowGfx?'Graphics: Low':'Graphics: High',lowGfx?'Graphics: Mababa':'Graphics: Mataas');set('#fpsbtn',fps30?'Frame rate: 30 (saves battery)':'Frame rate: 60',fps30?'Frame rate: 30 (tipid sa battery)':'Frame rate: 60');set('#cancel','Cancel','Kanselahin');set('#nh','Choose your username','Pumili ng username');set('#nhelp','Friends and rivals will see it. Each name can only be used by one player at a time.','Makikita ito ng mga kalaban. Isang player lang ang puwedeng gumamit ng bawat pangalan.');set('#nsave','Save','I-save');set('#ncancel','Cancel','Kanselahin');nameLabels();set('#lbbtn','Leaderboard','Leaderboard');set('#bh','Leaderboard','Leaderboard');set('#bback','Back','Bumalik');set('#alogin','Log in','Mag-log in');set('#asignup','Create account','Gumawa ng account');set('#aguest','Play as guest','Maglaro bilang guest');set('#alogout','Log out','Mag-log out');set('#aclose','Close','Isara');$('btabs').children[0].textContent=L('Rush','Rush');$('btabs').children[1].textContent=L('Race wins','Panalo');$('btabs').children[2].textContent=L('Score','Score');$('auser').placeholder=L('Username','Username');$('apass').placeholder=L('Password','Password');set('#rushbtn','Rush mode','Rush mode');set('#levelbtn','Levels','Mga level');set('#shopbtn','Skin shop','Shop ng skins');set('#howbtn','How to play','Paano laruin');aboutUI();
+ set('#playbtn','Race','Karera');set('#dash','Dash','Dash');set('#misbtn','Missions','Missions');set('#misback','Back','Bumalik');set('#friendbtn','With friends','Kasama kaibigan');set('#fh','Play with friends','Laro kasama ang kaibigan');set('#create','Create a room','Gumawa ng room');set('#orjoin','or enter a friend\'s code','o ilagay ang code ng kaibigan');set('#join','Join','Sumali');set('#codelabel','Room code','Code ng room');set('#netback','Back','Bumalik');set('#gfxbtn',lowGfx?'Graphics: Low':'Graphics: High',lowGfx?'Graphics: Mababa':'Graphics: Mataas');set('#fpsbtn',fps30?'Frame rate: 30 (saves battery)':'Frame rate: 60',fps30?'Frame rate: 30 (tipid sa battery)':'Frame rate: 60');set('#cancel','Cancel','Kanselahin');set('#nh','Choose your username','Pumili ng username');set('#nhelp','Friends and rivals will see it. Each name can only be used by one player at a time.','Makikita ito ng mga kalaban. Isang player lang ang puwedeng gumamit ng bawat pangalan.');set('#nsave','Save','I-save');set('#ncancel','Cancel','Kanselahin');nameLabels();set('#lbbtn','Leaderboard','Leaderboard');set('#bh','Leaderboard','Leaderboard');set('#bback','Back','Bumalik');set('#alogin','Log in','Mag-log in');set('#asignup','Create account','Gumawa ng account');set('#aguest','Play as guest','Maglaro bilang guest');set('#alogout','Log out','Mag-log out');set('#aclose','Close','Isara');$('btabs').children[0].textContent=L('Rush','Rush');$('btabs').children[1].textContent=L('Race wins','Panalo');$('btabs').children[2].textContent=L('Score','Score');$('auser').placeholder=L('Username','Username');$('apass').placeholder=L('Password','Password');set('#rushbtn','Rush mode','Rush mode');set('#levelbtn','Levels','Level');set('#shopbtn','Shop','Shop');set('#howbtn','How to play','Paano laruin');aboutUI();
  set('#langbtn','Language: English','Wika: Tagalog');set('#pause','Pause','I-pause');set('#jb','Jump','Talon');set('#homebtn','Home','Home');
  if(touch)set('#h','Use the joystick on the left to move. Tap Jump, or anywhere outside the joystick, to hop. Tap twice for a double jump.','Gamitin ang joystick sa kaliwa para gumalaw. I-tap ang Talon, o kahit saan sa labas ng joystick, para tumalon. Dalawang tap para sa double jump.');
  else set('#h','Move: arrows or WASD. Jump: space, twice for a double jump.','Galaw: arrows o WASD. Talon: space, dalawang pindot para sa double jump.');
@@ -1944,7 +1963,7 @@ function badgeDraw(){const g=$('badgelist');g.textContent='';$('badgeh').textCon
   const t=document.createElement('p'),s=document.createElement('small');t.textContent=L(a[1],a[2]);s.textContent=L(a[3],a[4]);d.append(i,t,s);g.appendChild(d)}}
 $('badgebtn').onclick=()=>{badgeDraw();$('badges').hidden=false;$('home').hidden=true;$('snd').hidden=true};
 $('badgeback').onclick=()=>{$('badges').hidden=true;$('home').hidden=false;$('snd').hidden=false};
-function dcUI(){const done=dcState.day===utcDay();$('dailybtn').textContent=L('Daily challenge','Daily challenge')+(done?L(' (done)',' (tapos)'):'');$('dailybtn').classList.toggle('ping',!done);$('badgebtn').textContent=L('Badges ','Badges ')+achCount()+'/'+ACH.length;
+function dcUI(){const done=dcState.day===utcDay();$('dailybtn').textContent=L('Daily','Daily');$('dailybtn').classList.toggle('done',done);$('dailybtn').classList.toggle('ping',!done);$('badgebtn').textContent=L('Badges','Badges');
  $('rmodebtn').textContent=L('Rush: ','Rush: ')+(rushMode?L('Collapse','Guho'):L('Classic','Klasiko'))}
 $('rmodebtn').onclick=()=>{rushMode=rushMode?0:1;put('skyhop-rmode',rushMode);dcUI();toast(rushMode?L('Collapse Rush: islands fall after you land. Scores here do not count for the leaderboard.','Collapse Rush: gumuguho ang isla pagkatapak mo. Hindi ito kasama sa leaderboard.'):L('Classic Rush: outrun the lava.','Classic Rush: takasan ang lava.'))};
 // --- New Year fireworks ---
