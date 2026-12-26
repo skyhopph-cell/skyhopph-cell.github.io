@@ -85,7 +85,7 @@ body{background:linear-gradient(var(--sky1),var(--sky2) 70%,#cfe0ec);color:var(-
 #tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #tags span{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;background:#14213dd9;border-radius:999px;padding:1px 9px;font-weight:700;font-size:13px}
 #emos{position:absolute;left:12px;top:90px;display:flex;flex-direction:column;gap:8px}
-#emos button{width:44px;height:44px;font-size:22px;background:#0e1e3099;touch-action:none}
+#vrow{display:flex;gap:10px;justify-content:center;margin:8px 0}#vrow .vbtn,#emos .vbtn{padding:0;display:flex;align-items:center;justify-content:center}#vrow .vbtn{width:52px;height:44px;font-size:22px;border-radius:12px;border:2px solid #fff;background:#0e1e30}.vbtn.on{background:#1f8a4c!important}#emos button{width:44px;height:44px;font-size:22px;background:#0e1e3099;touch-action:none}
 #howbtn,#langbtn,#gfxbtn{padding:8px 12px!important}
 #gfxbtn{background:#14213de6;color:var(--ink);font-size:14px}
 #search{position:absolute;inset:0;background:#10204ae6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;z-index:4}
@@ -886,7 +886,7 @@ function restoreReal(){if(pvOn){skin=real.skin;trailIdx=real.trailIdx;petIdx=rea
 setTimeout(()=>{try{restorePremium()}catch(_){}},1500);
 
 // ---- About, legal, account deletion, restore purchases, Android back button
-const VER='21',SUPPORT_EMAIL='skyhopph@gmail.com';  // put your support e-mail here; it is shown in the Privacy Policy
+const VER='22',SUPPORT_EMAIL='skyhopph@gmail.com';  // put your support e-mail here; it is shown in the Privacy Policy
 const LEGAL={
  priv:()=>[L('Privacy Policy','Patakaran sa Privacy'),[
   [L('What we collect','Ano ang kinokolekta'),L('If you create an account: your username and password (handled by Supabase Authentication; the password is stored hashed and we cannot read it), and your game progress: coins, skins, trails, pets, levels, stars, scores, badges and settings. Without an account, everything stays on your device.','Kapag gumawa ka ng account: ang username at password mo (hawak ng Supabase Authentication; naka-hash ang password at hindi namin ito mababasa), at ang progress mo: coins, skins, trails, pets, level, stars, score, badges at settings. Kung walang account, nasa device mo lang ang lahat.')],
@@ -1139,7 +1139,7 @@ const num=(v,d=0)=>Number.isFinite(v)?v:d,skinOf=v=>SKINS[v]?v:0;
 const netMsg=(en,tl)=>{$('netmsg').textContent=L(en,tl)};
 const netFail=()=>netMsg('Could not connect. Online play needs internet and works in the itch.io version.','Hindi maka-connect. Kailangan ng internet, at gumagana ito sa itch.io version.');
 function loadPeer(go,fail=netFail){if(window.Peer)return go();netMsg('Connecting…','Kumokonekta…');const sc=document.createElement('script');sc.src=PEERJS;sc.onload=go;sc.onerror=()=>{sc.remove();fail()};document.head.appendChild(sc)}
-function leaveRoom(){const p=peer;peer=null;conns=[];hostConn=null;roster=[];order=[];isHost=false;roomCode='';online=false;try{if(p)p.destroy()}catch(_){}}
+function leaveRoom(){vStop();const p=peer;peer=null;conns=[];hostConn=null;roster=[];order=[];isHost=false;roomCode='';online=false;try{if(p)p.destroy()}catch(_){}}
 const send=(c,d)=>{try{if(c&&c.open)c.send(d)}catch(_){}};
 const cast=(d,but)=>{for(const c of conns)if(c!==but)send(c,d)};
 const clean=v=>typeof v==='string'?v.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,12):'';
@@ -1281,7 +1281,31 @@ function tags(){const box=$('tags'),on=online&&state==='play'&&view;box.hidden=!
   const px=(f/asp*(p.x+tx))/w,py=(f*c*y-f*s*p.z+f*ty)/w,text=(p.emo?p.emo+' ':'')+p.name;
   el.hidden=!text||w<1||w>60;if(el.hidden)return;if(el.textContent!==text)el.textContent=text;
   el.style.left=(px+1)/2*cv.clientWidth+'px';el.style.top=(1-py)/2*cv.clientHeight+'px'})}
-function lobbyDraw(){
+
+// ---- voice chat (friend rooms only) ----
+let vps={},micStream=null,micOn=false,deaf=false,vOut={},vAud={};
+const vOk=x=>String(x||'').replace(/[^\w-]/g,'').slice(0,64);
+const vAllowed=()=>!!peer&&!!roomCode&&roomCode!=='quickrace'&&!matched&&!!peer.id&&!!navigator.mediaDevices;
+function vHook(){if(!peer||peer.vhook)return;peer.vhook=1;peer.on('call',c=>{if(!vAllowed())return;try{c.answer(micStream||undefined);vAttach(c)}catch(_){}})}
+function vAttach(c){c.on('stream',st=>{let a=vAud[c.peer];if(!a){a=vAud[c.peer]=document.createElement('audio');a.autoplay=true;a.setAttribute('playsinline','');document.body.appendChild(a)}a.srcObject=st;a.muted=deaf;a.play().catch(()=>{})});
+ c.on('close',()=>{const a=vAud[c.peer];if(a){a.srcObject=null;a.remove();delete vAud[c.peer]}delete vOut[c.peer]});c.on('error',()=>{delete vOut[c.peer]})}
+function vCallAll(){if(!micStream||!vAllowed())return;for(const k in vps){const vp=vps[k];if(+k===myId||!vp||vOut[vp])continue;try{const c=peer.call(vp,micStream);vOut[vp]=c;vAttach(c)}catch(_){}}}
+async function micToggle(){
+ if(!vAllowed()){toast(L('Voice chat works in friend rooms only.','Sa friend room lang gumagana ang voice chat.'));return}
+ if(!micStream){
+  if(get('skyhop-voice-ok')!=='1'){if(!confirm(L('Voice chat: only players in this room can hear you. Nothing is recorded. Be kind. Turn on your microphone?','Voice chat: ang mga player lang sa room na ito ang makakarinig sa iyo. Walang nire-record. Maging magalang. I-on ang mic?')))return;put('skyhop-voice-ok','1')}
+  try{micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(_){micStream=null;toast(L('Microphone blocked. Allow it in your browser settings.','Naka-block ang mic. Payagan ito sa settings.'));return}
+  micOn=true;vCallAll()}
+ else{micOn=!micOn;micStream.getAudioTracks().forEach(t=>t.enabled=micOn)}
+ vUI()}
+function deafToggle(){deaf=!deaf;for(const k in vAud)vAud[k].muted=deaf;vUI()}
+function vStop(){if(micStream)micStream.getTracks().forEach(t=>t.stop());micStream=null;micOn=false;vOut={};for(const k in vAud){vAud[k].srcObject=null;vAud[k].remove()}vAud={};vps={};vUI()}
+function vUI(){const show=vAllowed();for(const b of document.querySelectorAll('.vbtn')){b.hidden=!show;if(b.dataset.k==='m'){b.textContent=micOn?'🎤':'🎙️';b.classList.toggle('on',micOn);b.title=micOn?L('Mic on','Naka-on ang mic'):L('Mic off','Naka-off ang mic')}else{b.textContent=deaf?'🔇':'🔊';b.classList.toggle('on',!deaf)}}}
+function vMake(parent,cls){for(const k of['m','d']){const b=document.createElement('button');b.className='vbtn '+cls;b.dataset.k=k;b.hidden=true;b.setAttribute('aria-label',k==='m'?'Microphone':'Mute others');
+  b.addEventListener('pointerdown',e=>{e.preventDefault();k==='m'?micToggle():deafToggle()});parent.appendChild(b)}}
+vMake($('emos'),'g');
+(()=>{const w=document.createElement('div');w.id='vrow';$('netroom').insertBefore(w,$('netstart'));vMake(w,'l')})();
+function lobbyDraw(){vHook();vUI();if(micStream)vCallAll();
  $('netchoose').hidden=!!roomCode;$('netroom').hidden=!roomCode;if(!roomCode)return;
  $('code').textContent=roomCode;const list=$('plist');list.textContent='';
  for(const r of roster){const d=document.createElement('p'),dot=document.createElement('i');dot.style.background=SKINS[r.skin][4];
@@ -1292,7 +1316,7 @@ function createRoom(){leaveRoom();withName(createRoom2,netFail)}
 function createRoom2(){loadPeer(()=>{
  const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',code=Array.from({length:5},()=>A[Math.random()*A.length|0]).join('');
  netMsg('Creating room…','Gumagawa ng room…');const me_=peer=new window.Peer(ID+code,PCFG);
- me_.on('open',()=>{if(peer!==me_)return;isHost=true;myId=0;roomCode=code;roster=[{id:0,skin,name:myName}];lobbyDraw()});
+ me_.on('open',()=>{if(peer!==me_)return;isHost=true;myId=0;roomCode=code;roster=[{id:0,skin,name:myName}];vps={0:vOk(me_.id)};lobbyDraw()});
  me_.on('error',()=>{if(peer===me_&&!roomCode){leaveRoom();netFail()}});
  me_.on('connection',c=>{c.on('data',d=>hostData(c,d));c.on('close',()=>drop(c));c.on('error',()=>drop(c))})})}
 function hostData(c,d){if(!d||typeof d!=='object')return;
@@ -1300,13 +1324,13 @@ function hostData(c,d){if(!d||typeof d!=='object')return;
   const nm=clean(d.name).toLowerCase();if(!nm||roster.some(r=>(r.name||'').toLowerCase()===nm)){send(c,{t:'taken'});return}
   const id=[1,2,3].find(i=>!roster.some(r=>r.id===i));
   if(id===undefined||(online&&state==='play')){send(c,{t:'full'});return}
-  c.pid=id;conns.push(c);roster.push({id,skin:skinOf(d.skin),name:clean(d.name)});send(c,{t:'you',id});cast({t:'room',roster});lobbyDraw();return}
+  c.pid=id;conns.push(c);roster.push({id,skin:skinOf(d.skin),name:clean(d.name)});vps[id]=vOk(d.vp);send(c,{t:'you',id});cast({t:'room',roster,vps});lobbyDraw();return}
  if(c.pid===undefined)return;
  if(d.t==='s'){const m={...d,id:c.pid};cast(m,c);remote(m)}
  else if(d.t==='push'){if(d.to===0)shoved(d.v);else send(conns.find(o=>o.pid===d.to),{t:'push',v:d.v})}
  else if(d.t==='e'){const m={t:'e',e:d.e,id:c.pid};cast(m,c);showEmo(c.pid,d.e)}
  else if(d.t==='fin')finished(c.pid)}
-function drop(c){if(!conns.includes(c))return;conns=conns.filter(o=>o!==c);roster=roster.filter(r=>r.id!==c.pid);cast({t:'room',roster});cast({t:'bye',id:c.pid});bots=bots.filter(b=>b.id!==c.pid);lobbyDraw()}
+function drop(c){if(!conns.includes(c))return;conns=conns.filter(o=>o!==c);roster=roster.filter(r=>r.id!==c.pid);delete vps[c.pid];cast({t:'room',roster,vps});cast({t:'bye',id:c.pid});bots=bots.filter(b=>b.id!==c.pid);lobbyDraw()}
 function joinRoom(){const code=$('codein').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
  if(code.length!==5){netMsg('Type the 5-character room code.','I-type ang 5 letra o numero ng room code.');return}
  leaveRoom();withName(()=>joinGo(code),netFail)}
@@ -1317,11 +1341,11 @@ function joinGo(code){loadPeer(()=>{netMsg('Joining…','Sumasali…');const me_
   const lost=()=>{clearTimeout(tmo);if(peer!==me_)return;const inRace=online;leaveRoom();if(inRace)goHome();openFriends();netMsg('Room not found or connection lost.','Walang nakitang room o naputol ang koneksyon.')};
   me_.on('error',lost);
   me_.on('open',()=>{const c=hostConn=me_.connect(ID+code,{reliable:true});
-   c.on('open',()=>send(c,{t:'join',skin,name:myName}));c.on('close',lost);c.on('error',lost);
+   c.on('open',()=>send(c,{t:'join',skin,name:myName,vp:me_.id}));c.on('close',lost);c.on('error',lost);
    c.on('data',d=>{if(peer===me_&&d)guestData(d,code)})})})}
 function guestData(d,code){
     if(d.t==='you'){myId=d.id;roomCode=code;if(search){searchMsg('Player found! Starting…','May nahanap na! Magsisimula na…');clearTimeout(search.timer);search.timer=setTimeout(botRace,9000)}}
-    else if(d.t==='room'){roster=d.roster.map(r=>({id:num(r.id),skin:skinOf(r.skin),name:clean(r.name)}));lobbyDraw()}
+    else if(d.t==='room'){roster=d.roster.map(r=>({id:num(r.id),skin:skinOf(r.skin),name:clean(r.name)}));vps={};if(d.vps&&typeof d.vps==='object')for(const k in d.vps)vps[num(k)]=vOk(d.vps[k]);lobbyDraw()}
     else if(d.t==='go')startNet(d)
     else if(d.t==='s')remote(d)
     else if(d.t==='push')shoved(d.v)
@@ -1364,7 +1388,7 @@ function hostLost(){
    Object.assign(b,{k:Math.min(k,isles.length-2),lane:(b.x-isles[k].x)/6||0,v:1.05,px:0,jump:null,stun:0,fall:0})}
   hostConn=null;ui();toast(L('A player left. Bots take over.','May umalis. Bot ang pumalit.'))}}
 function hostStart(){if(!isHost||roster.length<2)return;const d={t:'go',seed:1+(Math.random()*2e9|0),world:Math.random()*4|0,roster};cast(d);startNet(d)}
-function startNet(d){if(search){matched=true;endSearch();if(isHost)try{peer.disconnect()}catch(_){}}else if(state==='menu')matched=false;roster=d.roster.map(r=>({id:num(r.id),skin:skinOf(r.skin),name:clean(r.name)}));online=true;order=[];paid=false;race=true;rush=false;
+function startNet(d){vHook();if(search){matched=true;endSearch();if(isHost)try{peer.disconnect()}catch(_){}}else if(state==='menu')matched=false;roster=d.roster.map(r=>({id:num(r.id),skin:skinOf(r.skin),name:clean(r.name)}));online=true;order=[];paid=false;race=true;rush=false;vUI();
  $('friends').hidden=true;$('snd').hidden=false;buildNet(d);audio();parts=[];trail=[];shield=false;magnet=0;slow=0;lives=3;score=0;
  for(const k in keys)keys[k]=false;resetTouch();jumpQ=0;state='play';$('screen').hidden=true;hud();ui()}
 function buildNet(d){

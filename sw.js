@@ -1,5 +1,5 @@
 // Skyhop service worker: precache the game shell, then cache fonts and PeerJS the first time they load so the game works offline.
-const V='skyhop-v21',CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','bricolage.ttf'];
+const V='skyhop-v22',CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','bricolage.ttf'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
