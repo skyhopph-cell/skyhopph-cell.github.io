@@ -886,12 +886,12 @@ function restoreReal(){if(pvOn){skin=real.skin;trailIdx=real.trailIdx;petIdx=rea
 setTimeout(()=>{try{restorePremium()}catch(_){}},1500);
 
 // ---- About, legal, account deletion, restore purchases, Android back button
-const VER='25',SUPPORT_EMAIL='skyhopph@gmail.com';  // put your support e-mail here; it is shown in the Privacy Policy
+const VER='28',SUPPORT_EMAIL='skyhopph@gmail.com';  // put your support e-mail here; it is shown in the Privacy Policy
 const LEGAL={
  priv:()=>[L('Privacy Policy','Patakaran sa Privacy'),[
   [L('What we collect','Ano ang kinokolekta'),L('If you create an account: your username and password (handled by Supabase Authentication; the password is stored hashed and we cannot read it), and your game progress: coins, skins, trails, pets, levels, stars, scores, badges and settings. Without an account, everything stays on your device.','Kapag gumawa ka ng account: ang username at password mo (hawak ng Supabase Authentication; naka-hash ang password at hindi namin ito mababasa), at ang progress mo: coins, skins, trails, pets, level, stars, score, badges at settings. Kung walang account, nasa device mo lang ang lahat.')],
   [L('Online play','Online play'),L('Race and "With friends" connect players directly (peer to peer, using PeerJS and Google STUN servers). Players in the same match can therefore see your username, your skin and your IP address, as with any peer to peer connection. Only play online if you are comfortable with that.','Ang Race at "With friends" ay direktang nagkokonekta sa mga player (peer to peer, gamit ang PeerJS at Google STUN servers). Kaya makikita ng mga kasama mo sa match ang username, skin at IP address mo, tulad ng anumang peer to peer. Mag-online lang kung ayos ito sa iyo.')],
-  [L('Leaderboards','Leaderboard'),L('Your username and best scores are shown publicly on the leaderboards.','Ang username at best score mo ay makikita ng lahat sa leaderboard.')],
+  [L('Leaderboards','Leaderboard'),L('Your username and best scores are shown publicly on the leaderboards. Your fastest Race is saved as a replay (your ball positions during the race) and shown to other players as a "ghost" with your username.','Ang username at best score mo ay makikita ng lahat sa leaderboard. Ang pinakamabilis mong Race ay sine-save bilang replay (posisyon ng bola mo) at ipinapakita sa ibang player bilang "ghost" kasama ang username mo.')],
   [L('Purchases','Mga bili'),L('Premium skins are paid with Google Play. Payment details are handled by Google; we never see them.','Ang premium skins ay binabayaran sa Google Play. Ang Google ang humahawak ng payment details; hindi namin ito nakikita.')],
   [L('What we do not do','Ano ang hindi namin ginagawa'),L('No ads, no analytics or tracking, no location, no contacts, and we do not sell your data.','Walang ads, walang analytics o tracking, walang location, walang contacts, at hindi namin ibinebenta ang data mo.')],
   [L('Delete your data','Burahin ang data mo'),L('Open Settings, then Account, then "Delete my account". This removes your account and saved progress from our server. Data on your own device is cleared too.','Buksan ang Settings, tapos Account, tapos "Delete my account". Mabubura ang account at progress mo sa server namin. Mabubura din ang data sa device mo.')],
@@ -968,7 +968,7 @@ function levelsDraw(){const u=unlocked(),g=$('grid');g.textContent='';
 function lvNav(lo,hi,N){let nv=$('lvnav');if(!nv){nv=document.createElement('div');nv.id='lvnav';nv.style.cssText='display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0;font-weight:800';const a=document.createElement('button'),t=document.createElement('span'),b=document.createElement('button');a.id='lvprev';b.id='lvnext';t.id='lvtxt';for(const x of[a,b])x.style.cssText='padding:6px 12px;border-radius:10px;border:3px solid #14213d;background:#fff6e8;color:#14213d;font-weight:800';a.textContent='◀ 100';b.textContent='100 ▶';nv.append(a,t,b);$('grid').before(nv);a.onclick=()=>{lvC=Math.max(1,lvC-100);levelsDraw()};b.onclick=()=>{lvC=Math.min(MAXL,lvC+100);levelsDraw()}}
  $('lvtxt').textContent=lo+'–'+hi+' / '+MAXL;$('lvprev').disabled=lo<=1;$('lvnext').disabled=hi>=N}
 function closeLevels(){$('levels').hidden=true;$('snd').hidden=false}
-function playLevel(n){dchal=false;race=false;rush=false;closeLevels();level=n;state='pick';start()}
+function playLevel(n){rgRace=null;dchal=false;race=false;rush=false;closeLevels();level=n;state='pick';start()}
 $('levelbtn').onclick=()=>{lvC=null;levelsDraw();$('levels').hidden=false;$('home').hidden=true;$('snd').hidden=true};
 $('levelback').onclick=()=>{closeLevels();$('home').hidden=false};
 function clearLevelSoon(dt,p){p.wait=(p.wait||0)+dt;if(p.wait>1.2)clearLevel()}
@@ -1061,18 +1061,28 @@ function shareSetup(kind){chalCheck(kind);
  shareMsg+=' '+chalLink(kind);$('sharebtn').textContent=L('Copy my score','Kopyahin ang score ko');$('cardbtn').textContent=L('Share as picture','I-share bilang picture')}
 $('sharebtn').onclick=()=>{const fail=()=>{const t=$('sharetext');t.textContent=shareMsg;t.hidden=false;$('sharebtn').textContent=L('Select and copy the text below','I-select at kopyahin ang text sa ibaba')};
  try{navigator.clipboard.writeText(shareMsg).then(()=>{$('sharebtn').textContent=L('Copied! Paste it to your friends','Nakopya na! I-paste sa mga kaibigan mo')},fail)}catch(_){fail()}};
+let rgRace=null,rgRec=[],rgMeta={seed:1,w:0},rgFin=0;
 let race=false,bots=[],cd=0,dashCool=0,wins=+get('skyhop-wins')||0,raceTime=0;
 const BOTC=[[.95,.2,.25],[.25,.5,1],[.65,.3,.95]];
 function buildRace(){
- let seed=1+(Math.random()*2e9|0);const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
- T=dress(WORLDS[wins%WORLDS.length]);level=1;isles=[{x:0,y:0,z:0,w:9,d:9,i:0}];gems=[];G={rnd,x:0,y:0,z:-4.5,n:RACE_N,hard:Math.min(5,1+wins),lv:6};
+ const gw=rgRace?rgRace.w:wins;let seed=rgRace?rgRace.seed:1+(Math.random()*2e9|0);rgMeta={seed,w:gw};rgRec=[];rgFin=0;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ T=dress(WORLDS[gw%WORLDS.length]);level=1;isles=[{x:0,y:0,z:0,w:9,d:9,i:0}];gems=[];G={rnd,x:0,y:0,z:-4.5,n:RACE_N,hard:Math.min(5,1+gw),lv:6};
  for(let i=1;i<=RACE_N;i++)addIsland(i);
  for(const p of isles){delete p.foe;delete p.power;if(p.i)p.w+=1}
  total=gems.length;got=0;check=isles[0];spawn();me.x=-1;me.y=.5;dashCool=0;cd=3.2;raceTime=0;
  const fancy=[3,4,5,6,7,8,9].sort(()=>Math.random()-.5);
- bots=[-3,1,3].map((x,n)=>({skin:fancy[n],x,y:.5,z:n===1?.5:0,k:0,lane:x/4,v:1.01+n*.06+Math.min(wins,8)*.018,stun:0,px:0,jump:null,fall:0,done:0,c:SKINS[fancy[n]][2],ph:n*2.1}))}
+ bots=[-3,1,3].map((x,n)=>({skin:fancy[n],x,y:.5,z:n===1?.5:0,k:0,lane:x/4,v:1.01+n*.06+Math.min(wins,8)*.018,stun:0,px:0,jump:null,fall:0,done:0,c:SKINS[fancy[n]][2],ph:n*2.1}));
+ if(rgRace){const g=rgRace,sk=SKINS[g.skin]?g.skin:0;bots.pop();bots.push({ghost:g.path,gname:g.name,gt:g.t,skin:sk,x:g.path[0][0]/10,y:.5,z:g.path[0][2]/10,k:0,lane:0,v:1,stun:0,px:0,jump:null,fall:0,done:0,c:SKINS[sk][2],ph:0})}}
+function rgStep(b){if(b.done)return;const P=b.ghost,f=raceTime/.25,i=Math.min(P.length-1,f|0),j=Math.min(P.length-1,i+1),u=Math.min(1,f-i),a=P[i],c=P[j];
+ b.x=(a[0]+(c[0]-a[0])*u)/10;b.y=(a[1]+(c[1]-a[1])*u)/10;b.z=(a[2]+(c[2]-a[2])*u)/10;if(raceTime>=b.gt)b.done=raceTime}
+async function rgFetch(){if(!cloudOn)return null;try{const r=await Promise.race([api('/rest/v1/rpc/get_ghost',{method:'POST',body:{}}),new Promise((_,j)=>setTimeout(j,1600))]);
+ const g=Array.isArray(r)?r[0]:r;if(!g||!Array.isArray(g.path)||g.path.length<40||g.path.length>3700)return null;
+ const path=g.path.map(p=>[+p[0]||0,+p[1]||0,+p[2]||0]);return{seed:Math.max(1,Math.min(2147483646,g.seed|0)),w:Math.max(0,g.w|0),skin:g.skin|0,name:clean(g.username||'').slice(0,14)||'?',t:Math.max(10,+g.t||60),path}}catch(_){return null}}
+function rgSave(){if(!cloudOn||!sess||!rgFin||raceTime<35||rgRec.length<100||rgRec.length>3700)return;
+ api('/rest/v1/rpc/save_ghost',{method:'POST',body:{p_seed:rgMeta.seed,p_w:rgMeta.w,p_skin:skin,p_time:Math.round(raceTime*100)/100,p_path:rgRec}}).catch(()=>{})}
 const botBack=(p,b)=>({x:p.x+b.lane*(p.w/2-.8),y:p.y+.5,z:p.z+p.d/2-.7});
 function botStep(b,dt){
+ if(b.ghost){rgStep(b);return}
  if(b.done)return;
  b.stun=Math.max(0,b.stun-dt);
  let p=isles[b.k];
@@ -1096,7 +1106,8 @@ const ord=n=>L(['1st','2nd','3rd','4th'][n-1],'Ika-'+n);
 function raceStep(dt){
  raceTime+=dt;
  if(online){netStep(dt);return}
- for(const b of bots){botStep(b,dt);
+ if(rgRec.length<3700)while(raceTime>=rgRec.length*.25)rgRec.push([Math.round(me.x*10),Math.round(me.y*10),Math.round(me.z*10)]);
+ for(const b of bots){botStep(b,dt);if(b.ghost)continue;
   const dx=b.x-me.x,dz=b.z-me.z,d=Math.hypot(dx,dz);
   if(!b.done&&!b.fall&&d<1&&Math.abs(b.y-me.y)<.9){const nx=dx/(d||1),nz=dz/(d||1);
    if(me.dash>0){b.px=(nx>=0?1:-1)*16;b.stun=1.2;b.jump=b.jump&&b.jump.t>.5?b.jump:null;score+=20;prog('knock');shake=.25;tone(150,.2,'square',.14,60);burst(b.x,b.y,b.z,[1,1,1],14,5)}
@@ -1106,10 +1117,11 @@ function raceStep(dt){
 function finishRace(){
  if(online){netFinish();return}
  if(state!=='play')return;
+ const gb=bots.find(b=>b.ghost);const gline=gb?'\n'+L('Ghost of '+gb.gname+': '+gb.gt.toFixed(1)+' s','Ghost ni '+gb.gname+': '+gb.gt.toFixed(1)+' s')+(rgFin?' · '+L('you: ','ikaw: ')+raceTime.toFixed(1)+' s':''):'';rgSave();
  const n=1+bots.filter(b=>b.done).length,pay=[30,15,8,3][n-1];earn(pay);
  if(n===1){wins++;buzz([40,60,40,60,120]);put('skyhop-wins',wins);prog('win');[523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',.12,f,i*.11))}
  if(n>1)loseTune();else confetti();
- show('Game over',(n===1?L('You beat all your rivals!\nThe next race is harder.','Natalo mo ang mga kalaban!\nMas mahirap ang susunod.'):L('A rival got there first. Dash into them to knock them off!','May nauna sa\'yo. I-dash mo sila para mahulog!'))+'\n+'+pay+' coins · '+L('Wins: ','Panalo: ')+wins,n===1?L('Next race','Susunod na karera'):L('Race again','Ulitin ang karera'));
+ show('Game over',(n===1?L('You beat all your rivals!\nThe next race is harder.','Natalo mo ang mga kalaban!\nMas mahirap ang susunod.'):L('A rival got there first. Dash into them to knock them off!','May nauna sa\'yo. I-dash mo sila para mahulog!'))+'\n+'+pay+' coins · '+L('Wins: ','Panalo: ')+wins+gline,n===1?L('Next race','Susunod na karera'):L('Race again','Ulitin ang karera'));
  $('t').textContent=n===1?L('You win!','Panalo ka!'):ord(n)+L(' place',' na puwesto');
  shareMsg=L('I finished '+ord(n)+' in a Skyhop race with '+wins+' wins! Can you beat me?',ord(n)+' ako sa karera ng Skyhop, '+wins+' panalo na! Kaya mo ba ako?')}
 function dash(){if(state==='play'&&race&&cd<=0&&dashCool<=0){noise(.35,.3,'bandpass',500,3500);me.dash=.22;dashCool=1.8;me.jumps=Math.min(me.jumps,1);tone(700,.25,'sawtooth',.08,180);burst(me.x,me.y,me.z,[1,.6,.2],14,4)}}
@@ -1288,8 +1300,8 @@ function openBoard(){$('home').hidden=true;$('board').hidden=false;$('snd').hidd
 $('lbbtn').onclick=openBoard;
 $('bback').onclick=()=>{$('board').hidden=true;$('home').hidden=false;$('snd').hidden=false};
 [...$('btabs').children].forEach(b=>b.onclick=()=>{boardCol=b.dataset.b;boardLoad()});
-function tags(){const box=$('tags'),on=online&&state==='play'&&view;box.hidden=!on;$('emos').hidden=!on;if(!on)return;
- const list=[...bots.map(b=>({x:b.x,y:b.y,z:b.z,name:pname(b.id),emo:performance.now()<b.emoT?b.emo:-1})),{x:me.x,y:me.y,z:me.z,name:'',emo:mine&&performance.now()<mine.t?mine.emo:-1}];
+function tags(){const box=$('tags'),on=(online||(race&&bots.some(b=>b.ghost)))&&state==='play'&&view;box.hidden=!on;$('emos').hidden=!(on&&online);if(!on)return;
+ const list=[...bots.map(b=>({x:b.x,y:b.y,z:b.z,name:b.ghost?L('Ghost · ','Ghost · ')+b.gname:(online?pname(b.id):''),emo:performance.now()<b.emoT?b.emo:-1})),{x:me.x,y:me.y,z:me.z,name:'',emo:mine&&performance.now()<mine.t?mine.emo:-1}];
  while(box.children.length<list.length)box.appendChild(document.createElement('span'));
  [...box.children].forEach((el,i)=>{const p=list[i];if(!p){el.hidden=true;return}const{f,asp,c,s,tx,ty,tz}=view,y=p.y+1.25,w=-s*y-c*p.z-tz;
   const px=(f/asp*(p.x+tx))/w,py=(f*c*y-f*s*p.z+f*ty)/w,text=p.name,key=p.emo+'|'+text;
@@ -1353,7 +1365,7 @@ const PCFG={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stu
 function joinGo(code){loadPeer(()=>{netMsg('Joining…','Sumasali…');const me_=peer=new window.Peer(undefined,PCFG);
   let tmo=setTimeout(()=>{if(peer===me_&&!roomCode)lost()},15000);
   const lost=()=>{clearTimeout(tmo);if(peer!==me_)return;const inRace=online;leaveRoom();if(inRace)goHome();openFriends();netMsg('Room not found or connection lost.','Walang nakitang room o naputol ang koneksyon.')};
-  me_.on('error',lost);
+  me_.on('error',e=>{if(roomCode&&e&&!['network','socket-error','socket-closed','server-error'].includes(e.type))return;lost()});
   me_.on('open',()=>{const c=hostConn=me_.connect(ID+code,{reliable:true});
    c.on('open',()=>send(c,{t:'join',skin,name:myName,vp:me_.id}));c.on('close',lost);c.on('error',lost);
    c.on('data',d=>{if(peer===me_&&d)guestData(d,code)})})})}
@@ -1372,13 +1384,16 @@ let search=null,matched=false;
 const QUEUE=ID+'quickrace';
 const searchMsg=(en,tl)=>{$('searchmsg').textContent=L(en,tl)};
 function endSearch(){if(search){clearTimeout(search.timer);clearTimeout(search.go);clearTimeout(search.probe)}search=null;$('search').hidden=true;$('snd').hidden=false}
-function botRace(){endSearch();leaveRoom();matched=false;goHome();race=true;rush=false;start();toast(L('No players found. Racing bots!','Walang nahanap na player. Bot ang kalaban!'))}
-function findMatch(){goHome();audio();const S=search={deadline:Date.now()+5000};$('home').hidden=true;$('snd').hidden=true;$('search').hidden=false;
- searchMsg('Looking for players…','Naghahanap ng player…');S.timer=setTimeout(botRace,5000);
+let rgBusy=0;
+function botRace(){endSearch();leaveRoom();matched=false;goHome();if(rgBusy)return;rgBusy=1;
+ rgFetch().then(g=>{rgBusy=0;if(state!=='menu')return;rgRace=g;race=true;rush=false;start();
+  toast(g?L('Racing the ghost of '+g.name+'!','Ka-race mo ang ghost ni '+g.name+'!'):L('No players found. Racing bots!','Walang nahanap na player. Bot ang kalaban!'))})}
+function findMatch(){goHome();audio();const S=search={deadline:Date.now()+9000};$('home').hidden=true;$('snd').hidden=true;$('search').hidden=false;
+ searchMsg('Looking for players…','Naghahanap ng player…');S.timer=setTimeout(botRace,9000);
  const nameBack=m=>{if(search!==S)return;endSearch();goHome();openName(m,findMatch)};
  if(cloudOn&&!sess){if(search===S){endSearch();goHome();openAcct(L('Log in or create an account to play online.','Mag-log in o gumawa ng account para makapaglaro online.'),findMatch)}return}
  if(!nameOk(myName))return nameBack(nameBad());
- loadPeer(()=>claimName(r=>{if(search!==S)return;if(r===true)queueJoin(S);else if(r===false)nameBack(L('That name is already taken. Pick another one.','May gumagamit na ng pangalang iyan. Pumili ng iba.'));else botRace()}),()=>{if(search===S)botRace()})}
+ loadPeer(()=>claimName(r=>{if(search!==S)return;if(r===true){S.deadline=Date.now()+5500;clearTimeout(S.timer);S.timer=setTimeout(botRace,5500);queueJoin(S)}else if(r===false)nameBack(L('That name is already taken. Pick another one.','May gumagamit na ng pangalang iyan. Pumili ng iba.'));else botRace()}),()=>{if(search===S)botRace()})}
 // join whoever is already waiting; if nobody is, become the one who waits
 const LEFT=S=>Math.max(800,S.deadline-Date.now());
 const retry=(S,fn)=>{if(search!==S)return;if(Date.now()>S.deadline-800)return botRace();setTimeout(()=>{if(search===S)fn(S)},200+Math.random()*400)};
@@ -1394,7 +1409,7 @@ function queueHost(S){leaveRoom();const me_=peer=new window.Peer(QUEUE,PCFG);
   clearTimeout(S.timer);S.timer=setTimeout(botRace,LEFT(S))});
  me_.on('error',()=>{if(peer!==me_||search!==S||roomCode)return;leaveRoom();retry(S,queueJoin)});
  me_.on('connection',c=>{c.on('data',d=>{if(peer!==me_)return;hostData(c,d);
-   if(search===S&&roster.length>1&&!S.go){clearTimeout(S.timer);searchMsg('Player found! Starting…','May nahanap na! Magsisimula na…');S.go=setTimeout(()=>{if(search!==S)return;if(roster.length>1)hostStart();else botRace()},1500)}});
+   if(search===S&&roster.length>1&&!S.go){clearTimeout(S.timer);searchMsg('Player found! Starting…','May nahanap na! Magsisimula na…');S.go=setTimeout(()=>{if(search!==S)return;if(roster.length>1)hostStart();else botRace()},900)}});
   c.on('close',()=>drop(c));c.on('error',()=>drop(c))})}
 // the host left a quick race: bots take over the other balls so the race can go on
 function hostLost(){
@@ -1492,7 +1507,7 @@ function step(dt){
     if(p.cr>.7){buzz(35);p.fall=true;p.fv=0;noise(.9,.3,'lowpass',500,80);tone(90,.5,'sawtooth',.1,40);burst(p.x,p.y,p.z,[.9,.4,.15],24,5)}}
    if(p.pad&&Math.hypot(me.x-p.x,me.z-p.z)<1.2){me.vy=15;me.on=null;me.jumps=1;me.air=1;tone(200,.35,'sine',.15,900);burst(me.x,p.y+.3,me.z,[1,.4,.8],18,4)}
    if(p.rest||p.flag||race||((rush||tutoring())&&!p.amp&&!p.foe&&!p.bar)){if(check!==p&&(p.rest||p.flag)&&!p.goal&&!race&&!rush&&p.i)flagUp(p);check=p}
-   if(p.goal&&!p.boss){if(race)finishRace();else clearLevel()}}
+   if(p.goal&&!p.boss){if(race){rgFin=1;finishRace()}else clearLevel()}}
   if(p.bar&&me.inv<=0&&me.y-.5<p.y+.8&&me.y>p.y){
    const a=time*p.bar,dx=me.x-p.x,dz=me.z-p.z,along=dx*Math.cos(a)-dz*Math.sin(a),off=dx*Math.sin(a)+dz*Math.cos(a);
    if(Math.abs(along)<p.w*.48+.3&&Math.abs(off)<.7){hit();return}}
@@ -1651,7 +1666,7 @@ function render(){
  let under=-1e9;for(const p of isles)if(Math.abs(me.x-p.x)<p.w/2&&Math.abs(me.z-p.z)<p.d/2&&p.y<=me.y)under=Math.max(under,p.y);
  if(under>-1e9)draw(ball,me.x,under+.02,me.z,.55,.02,.55,[0,0,0],1,0,.4);
  gl.disable(gl.BLEND);
- if(race&&state!=='menu')for(const b of bots){M=7;ink(smooth,b.x,b.y,b.z,.5,.5,.5,.07);const pt=b.skin===undefined?0:SKINS[b.skin][3];P=pt;draw(smooth,b.x,b.y,b.z,.5,.5,.5,b.c,.1,0,1,b.z*2);P=0;if(!pt)draw(cube,b.x,b.y,b.z,1.02,.14,.14,[1,1,1],.3,0,1,b.z*2);draw(octa,b.x,b.y+1.15+Math.sin(time*5+b.ph)*.1,b.z,.2,b.stun?.08:.22,.2,b.c,1,time*3)}
+ if(race&&state!=='menu')for(const b of bots){M=7;const al=b.ghost?.5:1;if(!b.ghost)ink(smooth,b.x,b.y,b.z,.5,.5,.5,.07);const pt=b.skin===undefined?0:SKINS[b.skin][3];P=pt;draw(smooth,b.x,b.y,b.z,.5,.5,.5,b.c,.1,0,al,b.z*2);P=0;if(!pt)draw(cube,b.x,b.y,b.z,1.02,.14,.14,[1,1,1],.3,0,al,b.z*2);draw(octa,b.x,b.y+1.15+Math.sin(time*5+b.ph)*.1,b.z,.2,b.stun?.08:.22,.2,b.c,1,time*3)}
  M=7;const q=me.sq||0,wd=.5*(1+q*.6),ht=.5*(1-q),by=me.y+(ht-.5);ink(smooth,me.x,by,me.z,wd,ht,wd,.07);
  const sk2=SKINS[skin];P=sk2[3];draw(smooth,me.x,by,me.z,wd,ht,wd,sk2[2],.05,0,1,Math.abs(q)>.08?0:me.roll);P=0;faceDraw(by,wd,ht,sk2);hatDraw(by,wd,ht);
  if(sk2[3]===0)draw(cube,me.x,me.y,me.z,1.02,.14,.14,[1,.97,.85],.3,0,1,me.roll);
