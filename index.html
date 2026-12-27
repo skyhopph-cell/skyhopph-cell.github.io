@@ -715,6 +715,62 @@ const mountain=(()=>{const t=[],R=[[0,1],[.2,.72],[.45,.44],[.7,.2]].map(([y,r])
  for(let i=0;i<3;i++)for(let j=0;j<14;j++){const k=(j+1)%14;t.push([R[i][j],R[i+1][j],R[i+1][k]],[R[i][j],R[i+1][k],R[i][k]])}
  for(let j=0;j<14;j++)t.push([R[3][j],[.03,1,0],R[3][(j+1)%14]]);return mesh(t)})();
 const tuft=(()=>{const t=[];for(let i=0;i<14;i++){const x=(mr()-.5)*.8,z=(mr()-.5)*.8,a=mr()*6.28,w=.05,hh=.5+mr()*.6,dx=Math.cos(a)*w,dz=Math.sin(a)*w;t.push([[x-dx,0,z-dz],[x+dx,0,z+dz],[x+(mr()-.5)*.35,hh,z+(mr()-.5)*.35]])}return mesh(t)})();
+// ===== Baby Dragon King: small monster, built from the character sheet =====
+const DRAGON=(()=>{
+ const C={g:[.2,.76,.15],l:[.36,.85,.17],d:[.09,.56,.11],y:[1,.79,.16],o:[.9,.62,.08],c:[1,.9,.62],w:[.98,.98,.95],i:[.06,.55,.22],k:[.03,.08,.05],m:[.45,.03,.08],t:[1,.35,.45],au:[1,.72,.08],r:[.9,.06,.12]};
+ const G={},add=(grp,col,v,n)=>{const g=G[grp]||(G[grp]={}),a=g[col]||(g[col]=[]);a.push(v[0],v[1],v[2],n[0],n[1],n[2])};
+ const unit=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)};
+ function ell(grp,col,x,y,z,rx,ry,rz,tilt=0){const big=Math.max(rx,ry,rz),I=big>.3?12:big>.12?8:5,J=I+4,c=Math.cos(tilt),s=Math.sin(tilt);
+  const pt=(i,j)=>{const a=i/I*Math.PI,b=j/J*6.2832,u=Math.sin(a)*Math.cos(b),v=Math.cos(a),w=Math.sin(a)*Math.sin(b),px=u*rx,py=v*ry,n=unit([u/rx,v/ry,w/rz]);
+   return[[x+px*c-py*s,y+px*s+py*c,z+w*rz],[n[0]*c-n[1]*s,n[0]*s+n[1]*c,n[2]]]};
+  for(let i=0;i<I;i++)for(let j=0;j<J;j++){const q=[pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)];for(const k of[0,1,2,0,2,3])add(grp,col,q[k][0],q[k][1])}}
+ function cone(grp,col,base,dir,r,len){const d=unit(dir),u=unit(Math.abs(d[1])<.9?[d[2],0,-d[0]]:[0,d[2],-d[1]]),v=[d[1]*u[2]-d[2]*u[1],d[2]*u[0]-d[0]*u[2],d[0]*u[1]-d[1]*u[0]],J=9,tip=base.map((b,i)=>b+d[i]*len);
+  const rim=j=>{const a=j/J*6.2832,o=u.map((q,i)=>q*Math.cos(a)+v[i]*Math.sin(a));return[base.map((b,i)=>b+o[i]*r),unit(o.map((q,i)=>q*len+d[i]*r))]};
+  for(let j=0;j<J;j++){const a=rim(j),b=rim(j+1);add(grp,col,a[0],a[1]);add(grp,col,b[0],b[1]);add(grp,col,tip,unit(a[1].map((q,i)=>q+b[1][i])))}}
+ // body and belly
+ ell('body','g',0,.72,0,.46,.52,.4);ell('body','y',0,.67,.13,.35,.43,.32);
+ for(const[y,w]of[[.86,.27],[.68,.33],[.5,.28]]){for(let k=-5;k<=5;k++){const x=k/5*w,q=1-(x/.35)**2-((y-.67)/.43)**2;if(q>0)ell('body','o',x,y,.13+.32*Math.sqrt(q),.045,.012,.012)}}
+ for(const[y,z,s]of[[1.02,-.34,.13],[.78,-.4,.12],[.56,-.38,.1]])cone('body','c',[0,y,z],[0,.45,-1],s,s*1.7);
+ // head, snout, mouth
+ ell('head','g',0,1.6,0,.72,.62,.62);ell('head','l',0,1.38,.33,.46,.3,.36);
+ ell('mouth','m',0,1.25,.62,.2,.13,.09);ell('mouth','t',0,1.19,.66,.13,.055,.07);
+ for(const s of[-1,1]){cone('mouth','w',[s*.12,1.355,.69],[0,-1,.1],.035,.09);ell('head','d',s*.09,1.485,.685,.025,.018,.02)}
+ // side and back spikes
+ for(const s of[-1,1])for(const[x,y,z,dx,dy,r,len]of[[.5,2.0,-.08,.8,.8,.13,.34],[.66,1.7,-.08,1,.25,.13,.3],[.64,1.42,-.06,1,-.15,.11,.26],[.54,1.2,-.04,.9,-.5,.08,.19]])cone('head','c',[s*x,y,z],[s*dx,dy,-.15],r,len);
+ for(const[y,z,s]of[[2.05,-.4,.13],[1.72,-.58,.13],[1.36,-.52,.11]])cone('head','c',[0,y,z],[0,(y-1.55)*.9,-1],s,s*1.7);
+ for(const[x,y,z,r]of[[-.34,2.08,-.2,.11],[.3,1.98,-.38,.09],[-.45,1.6,-.45,.08],[.5,1.45,-.4,.07]]){const n=unit([x/.52,(y-1.6)/.38,z/.38]);ell('head','d',x-n[0]*.02,y-n[1]*.02,z-n[2]*.02,r,r*.8,r*.8)}
+ // eyes: normal, angry, shut
+ for(const s of[-1,1]){
+  for(const[grp,iris]of[['open','i'],['angry','r']]){ell(grp,'w',s*.3,1.7,.5,.215,.25,.14);ell(grp,iris,s*.285,1.69,.615,.14,.17,.055);ell(grp,'k',s*.28,1.69,.66,.085,.11,.03);ell(grp,'w',s*.28-.05,1.76,.69,.04,.045,.02)}
+  ell('angry','d',s*.3,1.93,.6,.25,.065,.09,s*.42);
+  ell('shut','l',s*.3,1.69,.53,.19,.17,.09);for(let k=-3;k<=3;k++){const x=k/3*.14;ell('shut','k',s*.3+x,1.65+(x/.14)**2*.05,.62-(x/.14)**2*.02,.035,.022,.02)}}
+ // crown
+ const Y=2.17;for(let k=0;k<24;k++){const P2=(j,o,y)=>{const a=j/24*6.2832,n=[Math.sin(a),0,Math.cos(a)];return[[n[0]*(.33+o),y,n[2]*(.3+o)],n]},q=[P2(k,.04,Y-.07),P2(k+1,.04,Y-.07),P2(k+1,.04,Y+.13),P2(k,.04,Y+.13)];
+  for(const i of[0,1,2,0,2,3])add('head','au',q[i][0],q[i][1]);ell('head','au',q[0][0][0],Y-.06,q[0][0][2],.04,.035,.04)}
+ for(let k=0;k<5;k++){const a=k/5*6.2832,x=Math.sin(a)*.33,z=Math.cos(a)*.3,h=k?.22:.3;cone('head','au',[x,Y+.11,z],[x*.25,1,z*.25],.14,h);ell('head','au',x*(1+h*.25),Y+.11+h,z*(1+h*.25),.05,.05,.05)}
+ ell('head','r',0,Y+.08,.37,.075,.1,.045);for(const s of[-1,1])ell('head','r',s*.3,Y+.05,.17,.045,.06,.045);
+ // arms, legs, tail
+ for(const[grp,s]of[['armL',-1],['armR',1]]){ell(grp,'g',s*.55,.91,.03,.23,.14,.14,-s*.3);ell(grp,'g',s*.76,.84,.07,.17,.115,.12,-s*.2);
+  for(const[dy,dz]of[[.07,.02],[-.01,.1],[-.08,.04]])cone(grp,'c',[s*.87,.82+dy*.6,.07+dz*.6],[s,dy*3-.2,dz*4],.047,.14)}
+ for(const[grp,s]of[['legL',-1],['legR',1]]){ell(grp,'g',s*.3,.34,0,.22,.27,.25);ell(grp,'g',s*.33,.11,.14,.22,.12,.25);
+  for(const o of[-.12,0,.12])cone(grp,'c',[s*.33+o,.07,.33],[o*.5,-.12,1],.058,.15)}
+ for(let k=0;k<=24;k++){const u=k/24,x=u*u*.34,y=.45-.22*Math.sin(u*Math.PI*.85)+u*u*.5,z=-.3-u*.82,r=.25*(1-u*.78);
+  ell('tail','g',x,y,z,r,r,r);ell('tail','y',x,y-r*.3,z,r*.82,r*.8,r*.82);if(k%6===4)cone('tail','c',[x,y+r*.8,z],[0,1,-.5],r*.55,r*1.2)}
+ const out={};
+ for(const g in G)out[g]=Object.entries(G[g]).map(([k,a])=>{const o=a.slice();for(let i=0;i<o.length;i+=6)for(let j=0;j<3;j++)o[i+j]+=a[i+3+j]*.035;
+  return{m:raw(a),c:C[k],o:['g','y','c','au'].includes(k)&&g!=='shut'?raw(o):null}});
+ return out})();
+const qa=(x,y,z,a)=>{const s=Math.sin(a/2);return[x*s,y*s,z*s,Math.cos(a/2)]};
+// x,y = feet position, yaw turns him to face the player, mood: 'open' | 'angry' | 'shut'
+function dragonDraw(x,y,z,yaw,t,mood,sq=0,size=.56){
+ const w=Math.sin(t*7),k=size*(1+sq*.45),h=size*(1-sq*.75),c=Math.cos(yaw),s=Math.sin(yaw),
+  root=m4.mul([c*k,0,-s*k,0,0,h,0,0,s*k,0,c*k,0,x,y+(sq?0:Math.abs(w)*.06),z,1],rp([0,0,0],qa(0,0,1,sq?0:w*.07))),
+  head=m4.mul(root,rp([0,1.05,0],qa(1,0,0,Math.sin(t*14)*.035))),flap=Math.sin(t*(mood==='angry'?16:7))*.3;
+ const G={body:root,head,mouth:head,[mood]:head,tail:m4.mul(root,rp([0,.45,-.3],qa(0,1,0,Math.sin(t*4)*.3))),
+  armL:m4.mul(root,rp([-.4,.93,0],qa(0,0,1,flap))),armR:m4.mul(root,rp([.4,.93,0],qa(0,0,1,-flap))),
+  legL:m4.mul(root,rp([-.3,.45,0],qa(1,0,0,sq?0:w*.3))),legR:m4.mul(root,rp([.3,.45,0],qa(1,0,0,sq?0:-w*.3)))};
+ if(!lowGfx){const m=M;M=0;gl.depthMask(false);for(const g in G)for(const p of DRAGON[g])if(p.o)drawM(p.o,G[g],[.08,.09,.2],1);gl.depthMask(true);M=m}
+ for(const g in G)for(const p of DRAGON[g])drawM(p.m,G[g],p.c,.12)}
 let M=0,P=0;
 function ink(g,x,y,z,sx,sy,sz,t=.05,ry=0){if(lowGfx&&g!==smooth)return;const m=M;M=0;gl.depthMask(false);draw(g,x,y,z,sx+t,sy+t,sz+t,[.08,.09,.2],1,ry);gl.depthMask(true);M=m}
 function draw(g,x,y,z,sx,sy,sz,col,glow=0,ry=0,al=1,rx=0){
@@ -1673,7 +1729,7 @@ function step(dt){
   const f=p.foe;
   if(f&&!f.dead){const fx=p.x+Math.sin(time*1.4+f.ph)*(p.w/2-.6),h=me.y-p.y;
    if(Math.hypot(me.x-fx,me.z-p.z)<.95&&h<1.5&&h>-.2){
-    if(me.vy<-1){f.dead=true;buzz(25);prog('stomp');me.vy=10;me.on=null;me.jumps=1;me.air=1;score+=30;earn(perk('Slime')?6:3);hud();tone(300,.25,'square',.1,80);burst(fx,p.y+.5,p.z,[.75,.35,1],22,5)}
+    if(me.vy<-1){f.dead=true;f.dt=time;f.dx=fx;buzz(25);prog('stomp');me.vy=10;me.on=null;me.jumps=1;me.air=1;score+=30;earn(perk('Slime')?6:3);hud();tone(300,.25,'square',.1,80);burst(fx,p.y+.5,p.z,f.ph%2<1.2?[.3,.9,.2]:[.75,.35,1],22,5)}
     else if(me.inv<=0&&h<1.2){hit();return}}}
   const u=p.power;
   if(u&&!u.got&&Math.hypot(me.x-p.x,me.y-p.y-1,me.z-p.z)<1.2){u.got=true;if(u.type==='shield'){shield=true;tipOnce('shield')}else if(u.type==='slow'){slow=6;tipOnce('slow')}else{magnet=10;tipOnce('magnet')}hud();[440,660,880].forEach((n,i)=>tone(n,.2,'triangle',.12,n,i*.08));burst(me.x,me.y,me.z,[1,1,.6],20,5)}
@@ -1789,7 +1845,10 @@ function render(){
     const puffs=[[0,1,0,.52],[-.3,.78,.12,.34],[.3,.8,-.1,.36]],leafCol=t.pink?[1,.55,.74]:[.18,.72,.27];
     for(const [a,b,c,r] of puffs)ink(smooth,x+a+sway,p.y+H*b,z+c,r,r,r,.07);
     for(const [a,b,c,r] of puffs)draw(smooth,x+a+sway,p.y+H*b,z+c,r,r,r,leafCol)}}
-  if(p.foe&&!p.foe.dead){const fx=p.x+Math.sin(time*1.4+p.foe.ph)*(p.w/2-.6),y=p.y+.5+Math.abs(Math.sin(time*7))*.08;
+  const dg=p.foe&&p.foe.ph%2<1.2;
+  if(dg&&(!p.foe.dead||time-p.foe.dt<.45)){const f=p.foe,fx=f.dead?f.dx:p.x+Math.sin(time*1.4+f.ph)*(p.w/2-.6),near=Math.hypot(me.x-fx,me.z-p.z)<4.5;
+   dragonDraw(fx,p.y,p.z,Math.atan2(me.x-fx,me.z-p.z),time+f.ph,f.dead?'shut':near?'angry':'open',f.dead?Math.min(1,(time-f.dt)*6):0)}
+  if(p.foe&&!dg&&!p.foe.dead){const fx=p.x+Math.sin(time*1.4+p.foe.ph)*(p.w/2-.6),y=p.y+.5+Math.abs(Math.sin(time*7))*.08;
    ink(smooth,fx,y,p.z,.45,.4,.45,.07);draw(smooth,fx,y,p.z,.45,.4,.45,[.66,.28,.92]);
    for(const o of[-.17,.17]){draw(ball,fx+o,y+.1,p.z+.4,.12,.12,.08,[1,1,1],1);draw(ball,fx+o,y+.09,p.z+.48,.055,.055,.04,[.1,0,.15],1);
     draw(octa,fx+o*1.6,y+.42,p.z,.1,.18,.1,[1,.35,.5],.4)}}
