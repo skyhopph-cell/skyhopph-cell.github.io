@@ -970,7 +970,7 @@ function restoreReal(){if(pvOn){skin=real.skin;trailIdx=real.trailIdx;petIdx=rea
 setTimeout(()=>{try{restorePremium()}catch(_){}},1500);
 
 // ---- About, legal, account deletion, restore purchases, Android back button
-const VER='38',SUPPORT_EMAIL='skyhopph@gmail.com';  // put your support e-mail here; it is shown in the Privacy Policy
+const VER='40',SUPPORT_EMAIL='skyhopph@gmail.com';  // put your support e-mail here; it is shown in the Privacy Policy
 const LEGAL={
  priv:()=>[L('Privacy Policy','Patakaran sa Privacy'),[
   [L('What we collect','Ano ang kinokolekta'),L('If you create an account: your username and password (handled by Supabase Authentication; the password is stored hashed and we cannot read it), a recovery code if you use one (only a scrambled hash of it is stored, so a forgotten password can be reset), and your game progress: coins, skins, trails, pets, levels, stars, scores, badges and settings. Without an account, everything stays on your device.','Kapag gumawa ka ng account: ang username at password mo (hawak ng Supabase Authentication; naka-hash ang password at hindi namin ito mababasa), recovery code kung gagamitin mo (hash lang nito ang naka-store para mapalitan ang nakalimutang password), at ang progress mo: coins, skins, trails, pets, level, stars, score, badges at settings. Kung walang account, nasa device mo lang ang lahat.')],
@@ -1431,8 +1431,9 @@ async function boardLoad(){
  [...$('btabs').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===boardCol));
  const ul=$('blist');ul.textContent='';$('bmsg').textContent=L('Loading…','Naglo-load…');
  const wcol=boardCol==='best_score'?'week_best':'week_rush',vcol=boardWeek?wcol:boardCol;
+ if(boardWeek&&sess)await pushWeek();
  try{const rows=await api(boardWeek?'/rest/v1/leaderboard_weekly?select=username,week_rush,week_best&'+wcol+'=gt.0&order='+wcol+'.desc&limit=20':'/rest/v1/leaderboard?select=username,best_score,best_rush,wins&'+boardCol+'=gt.0&order='+boardCol+'.desc&limit=20',{auth:false});
-  $('bmsg').textContent=rows.length?'':L('No scores yet. Be the first!','Wala pang score. Ikaw ang una!');
+  $('bmsg').textContent=rows.length?(boardWeek&&weekErr?L('Could not upload your weekly score: ','Hindi ma-upload ang weekly score mo: ')+weekErr:''):(boardWeek&&weekErr?L('Could not upload your weekly score: ','Hindi ma-upload ang weekly score mo: ')+weekErr:L('No scores yet. Be the first!','Wala pang score. Ikaw ang una!'));
   rows.forEach((r,i)=>{const li=document.createElement('li'),n=document.createElement('b'),nm=document.createElement('span'),v=document.createElement('em');
    n.textContent=i+1;nm.textContent=r.username;v.textContent=r[vcol];v.style.fontStyle='normal';li.append(n,nm,v);if(sess&&r.username===myName)li.className='me';ul.appendChild(li)})
  }catch(e){$('bmsg').textContent=boardWeek&&(e.status===404||e.status===400)?L('The weekly board is not set up yet.','Hindi pa naka-set up ang weekly board.'):L('Could not load the leaderboard.','Hindi ma-load ang leaderboard.')}}
@@ -1531,15 +1532,17 @@ const QUEUE=ID+'quickrace';
 const searchMsg=(en,tl)=>{$('searchmsg').textContent=L(en,tl)};
 function endSearch(){if(search){clearTimeout(search.timer);clearTimeout(search.go);clearTimeout(search.probe)}search=null;$('search').hidden=true;$('snd').hidden=false}
 let rgBusy=0;
-function botRace(){endSearch();leaveRoom();matched=false;goHome();if(rgBusy)return;rgBusy=1;
- rgFetch().then(g=>{rgBusy=0;if(state!=='menu')return;rgRace=g;race=true;rush=false;start();
+function botRace(){if(rgBusy)return;rgBusy=1;const S=search;
+ if(S){clearTimeout(S.timer);clearTimeout(S.go);clearTimeout(S.probe);searchMsg('Getting ready…','Inihahanda…')}
+ leaveRoom();matched=false;
+ (S&&S.gp||rgFetch()).then(g=>{rgBusy=0;if(S?search!==S:state!=='menu')return;endSearch();goHome();rgRace=g;race=true;rush=false;start();
   toast(g?L('Racing the ghost of '+g.name+'!','Ka-race mo ang ghost ni '+g.name+'!'):L('No players found. Racing bots!','Walang nahanap na player. Bot ang kalaban!'))})}
-function findMatch(){goHome();audio();const S=search={deadline:Date.now()+9000};$('home').hidden=true;$('snd').hidden=true;$('search').hidden=false;
+function findMatch(){goHome();audio();const S=search={deadline:Date.now()+9000};S.gp=rgFetch();$('home').hidden=true;$('snd').hidden=true;$('search').hidden=false;
  searchMsg('Looking for players…','Naghahanap ng player…');S.timer=setTimeout(botRace,9000);
  const nameBack=m=>{if(search!==S)return;endSearch();goHome();openName(m,findMatch)};
  if(cloudOn&&!sess){if(search===S){endSearch();goHome();openAcct(L('Log in or create an account to play online.','Mag-log in o gumawa ng account para makapaglaro online.'),findMatch)}return}
  if(!nameOk(myName))return nameBack(nameBad());
- loadPeer(()=>claimName(r=>{if(search!==S)return;if(r===true){S.deadline=Date.now()+5500;clearTimeout(S.timer);S.timer=setTimeout(botRace,5500);queueJoin(S)}else if(r===false)nameBack(L('That name is already taken. Pick another one.','May gumagamit na ng pangalang iyan. Pumili ng iba.'));else botRace()}),()=>{if(search===S)botRace()})}
+ loadPeer(()=>claimName(r=>{if(search!==S)return;if(r===true){S.deadline=Date.now()+4200;clearTimeout(S.timer);S.timer=setTimeout(botRace,4200);queueJoin(S)}else if(r===false)nameBack(L('That name is already taken. Pick another one.','May gumagamit na ng pangalang iyan. Pumili ng iba.'));else botRace()}),()=>{if(search===S)botRace()})}
 // join whoever is already waiting; if nobody is, become the one who waits
 const LEFT=S=>Math.max(800,S.deadline-Date.now());
 const retry=(S,fn)=>{if(search!==S)return;if(Date.now()>S.deadline-800)return botRace();setTimeout(()=>{if(search===S)fn(S)},200+Math.random()*400)};
@@ -1812,7 +1815,7 @@ function render(){
  let under=-1e9;for(const p of isles)if(Math.abs(me.x-p.x)<p.w/2&&Math.abs(me.z-p.z)<p.d/2&&p.y<=me.y)under=Math.max(under,p.y);
  if(under>-1e9)draw(ball,me.x,under+.02,me.z,.55,.02,.55,[0,0,0],1,0,.4);
  gl.disable(gl.BLEND);
- if(race&&state!=='menu')for(const b of bots){M=7;const al=b.ghost?.5:1;if(!b.ghost)ink(smooth,b.x,b.y,b.z,.5,.5,.5,.07);const pt=b.skin===undefined?0:SKINS[b.skin][3];P=pt;draw(smooth,b.x,b.y,b.z,.5,.5,.5,b.c,.1,0,al,b.z*2);P=0;if(!pt)draw(cube,b.x,b.y,b.z,1.02,.14,.14,[1,1,1],.3,0,al,b.z*2);draw(octa,b.x,b.y+1.15+Math.sin(time*5+b.ph)*.1,b.z,.2,b.stun?.08:.22,.2,b.c,1,time*3)}
+ if(race&&state!=='menu')for(const b of bots){M=7;const al=b.ghost?.5:1;if(b.ghost){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)}if(!b.ghost)ink(smooth,b.x,b.y,b.z,.5,.5,.5,.07);const pt=b.skin===undefined?0:SKINS[b.skin][3];P=pt;draw(smooth,b.x,b.y,b.z,.5,.5,.5,b.c,.1,0,al,b.z*2);P=0;if(!pt)draw(cube,b.x,b.y,b.z,1.02,.14,.14,[1,1,1],.3,0,al,b.z*2);draw(octa,b.x,b.y+1.15+Math.sin(time*5+b.ph)*.1,b.z,.2,b.stun?.08:.22,.2,b.c,1,time*3);if(b.ghost)gl.disable(gl.BLEND)}
  M=7;const q=me.sq||0,wd=.5*(1+q*.6),ht=.5*(1-q),by=me.y+(ht-.5);ink(smooth,me.x,by,me.z,wd,ht,wd,.07);
  const sk2=SKINS[skin];P=sk2[3];draw(smooth,me.x,by,me.z,wd,ht,wd,sk2[2],.05,0,1,Math.abs(q)>.08?0:me.roll);P=0;updFace();facing(()=>{faceDraw(by,wd,ht,sk2);hatDraw(by,wd,ht)});
  if(sk2[3]===0)draw(cube,me.x,me.y,me.z,1.02,.14,.14,[1,.97,.85],.3,0,1,me.roll);
@@ -1890,9 +1893,13 @@ function wkBump(kind,v){wkTouch();let ch=false;if(kind==='rush'&&v>wk.rush){wk.r
 // cloud extras: stored in profiles.extra (jsonb) and week_* columns; both optional, game works without them
 const extraObj=()=>({trails:ownedT,trail:trailIdx,pets:ownedP,pet:petIdx,hats:ownedH,hat:hatIdx,daily,wk,ach,stats,dc:dcState,rush2:rush2Best});
 const missing=e=>e&&(e.status===400||e.status===404||/PGRST|column|schema/i.test((e.code||'')+(e.message||'')));
+let weekRpc=null,weekErr='';
+async function pushWeek(){if(!sess||!cloudOn)return false;wkTouch();if(!(wk.rush>0||wk.score>0))return true;
+ if(weekRpc!==false)try{await api('/rest/v1/rpc/submit_week',{method:'POST',body:{p_rush:wk.rush|0,p_score:wk.score|0}});weekRpc=true;weekErr='';return true}catch(e){if(e&&e.status===404)weekRpc=false;else{weekErr=(e&&e.message)||'error';return false}}
+ try{await api('/rest/v1/profiles?id=eq.'+sess.uid,{method:'PATCH',prefer:'return=minimal',body:{week:wk.id,week_rush:wk.rush,week_best:wk.score}});weekErr='';return true}catch(e){weekErr=(e&&e.message)||'error';return false}}
 async function pushExtra(){if(!sess)return;wkTouch();
  if(extraOK!==false)try{await api('/rest/v1/profiles?id=eq.'+sess.uid,{method:'PATCH',prefer:'return=minimal',body:{extra:extraObj()}});extraOK=true}catch(e){if(missing(e))extraOK=false}
- if(weekOK!==false)try{await api('/rest/v1/profiles?id=eq.'+sess.uid,{method:'PATCH',prefer:'return=minimal',body:{week:wk.id,week_rush:wk.rush,week_best:wk.score}});weekOK=true}catch(e){if(missing(e))weekOK=false}}
+ await pushWeek()}
 function applyExtra(r){const x=r&&r.extra;if(x&&typeof x==='object'){
   if(Array.isArray(x.trails))ownedT=[...new Set([...ownedT,...x.trails.filter(n=>TRAILS.some(t=>t[0]===n))])];
   if(Array.isArray(x.pets))ownedP=[...new Set([...ownedP,...x.pets.filter(n=>PETS.some(t=>t[0]===n))])];
