@@ -92,6 +92,7 @@ body{background:linear-gradient(var(--sky1),var(--sky2) 70%,#cfe0ec);color:var(-
 #search h2{margin:0;color:#ffd23f}
 #search button{padding:12px 28px}
 #cancel{background:#ffffff2b;color:var(--ink)}
+#botnow{background:var(--yel);color:#1a1a1a}
 .spin{width:54px;height:54px;border-radius:50%;border:6px solid #fff3;border-top-color:#ffd23f;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #namescreen{position:absolute;inset:0;background:#10204afa;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}
@@ -541,7 +542,7 @@ body.touch .deskonly{display:none!important}
 <div id="netchoose"><p id="myname"></p><button id="create"></button><p id="orjoin"></p><input id="codein" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code" placeholder="CODE"><button id="join"></button></div>
 <div id="netroom" hidden><p id="codelabel"></p><p id="code"></p><div id="plist"></div><button id="netstart">Start</button></div>
 <p id="netmsg" role="status"></p><button id="netback"></button></div>
-<div id="search" hidden><h2 id="searchmsg" role="status"></h2><div class="spin"></div><button id="cancel"></button></div>
+<div id="search" hidden><h2 id="searchmsg" role="status"></h2><div class="spin"></div><button id="botnow"></button><button id="cancel"></button></div>
 <div id="namescreen" hidden><h2 id="nh"></h2><p id="nhelp"></p>
 <input id="namein" maxlength="12" autocomplete="off" spellcheck="false" aria-label="Username"><p id="nmsg" role="alert"></p>
 <button id="nsave"></button><button id="ncancel"></button></div>
@@ -1248,7 +1249,8 @@ const PEERJS='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',ID='
 const num=(v,d=0)=>Number.isFinite(v)?v:d,skinOf=v=>SKINS[v]?v:0;
 const netMsg=(en,tl)=>{$('netmsg').textContent=L(en,tl)};
 const netFail=()=>netMsg('Could not connect. Online play needs internet and works in the itch.io version.','Hindi maka-connect. Kailangan ng internet, at gumagana ito sa itch.io version.');
-function loadPeer(go,fail=netFail){if(window.Peer)return go();netMsg('Connecting…','Kumokonekta…');const sc=document.createElement('script');sc.src=PEERJS;sc.onload=go;sc.onerror=()=>{sc.remove();fail()};document.head.appendChild(sc)}
+function loadPeer(go,fail=netFail){turnLoad().then(()=>peerLib(go,fail))}
+function peerLib(go,fail){if(window.Peer)return go();netMsg('Connecting…','Kumokonekta…');const sc=document.createElement('script');sc.src=PEERJS;sc.onload=go;sc.onerror=()=>{sc.remove();fail()};document.head.appendChild(sc)}
 function leaveRoom(){vStop();const p=peer;peer=null;conns=[];hostConn=null;roster=[];order=[];isHost=false;roomCode='';online=false;try{if(p)p.destroy()}catch(_){}}
 const send=(c,d)=>{try{if(c&&c.open)c.send(d)}catch(_){}};
 const cast=(d,but)=>{for(const c of conns)if(c!==but)send(c,d)};
@@ -1507,8 +1509,13 @@ function drop(c){if(!conns.includes(c))return;conns=conns.filter(o=>o!==c);roste
 function joinRoom(){const code=$('codein').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
  if(code.length!==5){netMsg('Type the 5-character room code.','I-type ang 5 letra o numero ng room code.');return}
  leaveRoom();withName(()=>joinGo(code),netFail)}
-const PCFG={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},
- {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}};
+const PCFG={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]}};
+// TURN relay (Metered) for players who cannot connect directly, such as most mobile data. This key only reads one relay login.
+const TURN_URL='https://skyhop.metered.live/api/v1/turn/credentials?apiKey=2111f0cff0aceecb3a6a5e66d3559743d9c0';
+let turnP=null;
+function turnLoad(){return turnP||(turnP=(async()=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);
+ try{const r=await fetch(TURN_URL,{signal:c.signal,cache:'no-store'}),a=r.ok&&await r.json();if(!Array.isArray(a)||!a.length)throw 0;PCFG.config.iceServers.push(...a)}
+ catch(_){turnP=null}finally{clearTimeout(t)}})())}
 function joinGo(code){loadPeer(()=>{netMsg('Joining…','Sumasali…');const me_=peer=new window.Peer(undefined,PCFG);
   let tmo=setTimeout(()=>{if(peer===me_&&!roomCode)lost()},15000);
   const lost=()=>{clearTimeout(tmo);if(peer!==me_)return;const inRace=online;leaveRoom();if(inRace)goHome();openFriends();netMsg('Room not found or connection lost.','Walang nakitang room o naputol ang koneksyon.')};
@@ -1517,7 +1524,7 @@ function joinGo(code){loadPeer(()=>{netMsg('Joining…','Sumasali…');const me_
    c.on('open',()=>send(c,{t:'join',skin,name:myName}));c.on('close',lost);c.on('error',lost);
    c.on('data',d=>{if(peer===me_&&d)guestData(d,code)})})})}
 function guestData(d,code){
-    if(d.t==='you'){myId=d.id;roomCode=code;if(search){searchMsg('Player found! Starting…','May nahanap na! Magsisimula na…');clearTimeout(search.timer);search.timer=setTimeout(botRace,9000)}}
+    if(d.t==='you'){myId=d.id;roomCode=code;if(search){search.found=1;clearTimeout(search.probe);searchMsg('Player found! Starting…','May nahanap na! Magsisimula na…');clearTimeout(search.timer);search.timer=setTimeout(botRace,9000)}}
     else if(d.t==='room'){roster=d.roster.map(r=>({id:num(r.id),skin:skinOf(r.skin),name:clean(r.name)}));vps={};if(d.vps&&typeof d.vps==='object')for(const k in d.vps)vps[num(k)]=vOk(d.vps[k]);lobbyDraw()}
     else if(d.t==='go')startNet(d)
     else if(d.t==='s')remote(d)
@@ -1530,25 +1537,26 @@ function guestData(d,code){
 let search=null,matched=false;
 const QUEUE=ID+'quickrace';
 const searchMsg=(en,tl)=>{$('searchmsg').textContent=L(en,tl)};
-function endSearch(){if(search){clearTimeout(search.timer);clearTimeout(search.go);clearTimeout(search.probe)}search=null;$('search').hidden=true;$('snd').hidden=false}
+function endSearch(){if(search){clearInterval(search.tick);clearTimeout(search.timer);clearTimeout(search.go);clearTimeout(search.probe)}search=null;$('search').hidden=true;$('snd').hidden=false}
 let rgBusy=0;
 function botRace(){if(rgBusy)return;rgBusy=1;const S=search;
  if(S){clearTimeout(S.timer);clearTimeout(S.go);clearTimeout(S.probe);searchMsg('Getting ready…','Inihahanda…')}
  leaveRoom();matched=false;
  (S&&S.gp||rgFetch()).then(g=>{rgBusy=0;if(S?search!==S:state!=='menu')return;endSearch();goHome();rgRace=g;race=true;rush=false;start();
   toast(g?L('Racing the ghost of '+g.name+'!','Ka-race mo ang ghost ni '+g.name+'!'):L('No players found. Racing bots!','Walang nahanap na player. Bot ang kalaban!'))})}
-function findMatch(){goHome();audio();const S=search={deadline:Date.now()+9000};S.gp=rgFetch();$('home').hidden=true;$('snd').hidden=true;$('search').hidden=false;
- searchMsg('Looking for players…','Naghahanap ng player…');S.timer=setTimeout(botRace,9000);
+const WAIT=30000;
+function findMatch(){goHome();audio();const S=search={deadline:Date.now()+WAIT};S.gp=rgFetch();$('home').hidden=true;$('snd').hidden=true;$('search').hidden=false;
+ searchMsg('Looking for players…','Naghahanap ng player…');S.timer=setTimeout(botRace,WAIT);$('botnow').textContent=L('Play bots now','Bot na lang muna');
  const nameBack=m=>{if(search!==S)return;endSearch();goHome();openName(m,findMatch)};
  if(cloudOn&&!sess){if(search===S){endSearch();goHome();openAcct(L('Log in or create an account to play online.','Mag-log in o gumawa ng account para makapaglaro online.'),findMatch)}return}
  if(!nameOk(myName))return nameBack(nameBad());
- loadPeer(()=>claimName(r=>{if(search!==S)return;if(r===true){S.deadline=Date.now()+4200;clearTimeout(S.timer);S.timer=setTimeout(botRace,4200);queueJoin(S)}else if(r===false)nameBack(L('That name is already taken. Pick another one.','May gumagamit na ng pangalang iyan. Pumili ng iba.'));else botRace()}),()=>{if(search===S)botRace()})}
+ loadPeer(()=>claimName(r=>{if(search!==S)return;if(r===true){S.deadline=Date.now()+WAIT;clearTimeout(S.timer);S.timer=setTimeout(botRace,WAIT);S.tick=setInterval(()=>{if(search===S&&!S.go)if(!S.found)searchMsg('Looking for players… '+Math.ceil(LEFT(S)/1000)+'s','Naghahanap ng player… '+Math.ceil(LEFT(S)/1000)+'s')},500);queueJoin(S)}else if(r===false)nameBack(L('That name is already taken. Pick another one.','May gumagamit na ng pangalang iyan. Pumili ng iba.'));else botRace()}),()=>{if(search===S)botRace()})}
 // join whoever is already waiting; if nobody is, become the one who waits
 const LEFT=S=>Math.max(800,S.deadline-Date.now());
 const retry=(S,fn)=>{if(search!==S)return;if(Date.now()>S.deadline-800)return botRace();setTimeout(()=>{if(search===S)fn(S)},200+Math.random()*400)};
 function queueJoin(S){leaveRoom();const me_=peer=new window.Peer(undefined,PCFG);let moved=false;
  const next=()=>{if(moved||search!==S||peer!==me_||roomCode)return;moved=true;clearTimeout(S.probe);queueHost(S)};
- S.probe=setTimeout(next,1200);me_.on('error',next);
+ S.probe=setTimeout(next,8000);me_.on('error',next);
  me_.on('open',()=>{if(peer!==me_)return;const c=hostConn=me_.connect(QUEUE,{reliable:true});
   const gone=()=>{if(peer!==me_)return;if(!roomCode)next();else if(search)botRace();else hostLost()};
   c.on('open',()=>send(c,{t:'join',skin,name:myName}));c.on('close',gone);c.on('error',gone);
@@ -1557,8 +1565,9 @@ function queueHost(S){leaveRoom();const me_=peer=new window.Peer(QUEUE,PCFG);
  me_.on('open',()=>{if(peer!==me_||search!==S)return;isHost=true;myId=0;roomCode='quickrace';roster=[{id:0,skin,name:myName}];
   clearTimeout(S.timer);S.timer=setTimeout(botRace,LEFT(S))});
  me_.on('error',()=>{if(peer!==me_||search!==S||roomCode)return;leaveRoom();retry(S,queueJoin)});
+ me_.on('disconnected',()=>{if(peer===me_&&search===S&&!me_.destroyed)try{me_.reconnect()}catch(_){}});
  me_.on('connection',c=>{c.on('data',d=>{if(peer!==me_)return;hostData(c,d);
-   if(search===S&&roster.length>1&&!S.go){clearTimeout(S.timer);searchMsg('Player found! Starting…','May nahanap na! Magsisimula na…');S.go=setTimeout(()=>{if(search!==S)return;if(roster.length>1)hostStart();else botRace()},900)}});
+   if(search===S&&roster.length>1&&!S.go){S.found=1;clearTimeout(S.timer);searchMsg('Player found! Starting…','May nahanap na! Magsisimula na…');S.go=setTimeout(()=>{if(search!==S)return;if(roster.length>1)hostStart();else botRace()},2500)}});
   c.on('close',()=>drop(c));c.on('error',()=>drop(c))})}
 // the host left a quick race: bots take over the other balls so the race can go on
 function hostLost(){
@@ -1619,7 +1628,7 @@ function start(){if(online){if(matched)findMatch();else if(isHost&&roster.length
  else if(state!=='Paused'){revived=false;if(state==='menu'&&!rush)level=unlocked();lives=3;score=0;if(race)buildRace();else if(rush)buildRush();else build()}
  if(fresh&&perk('Dragon')&&!race)shield=true;
  for(const k in keys)keys[k]=false;resetTouch();jumpQ=0;state='play';$('screen').hidden=true;document.activeElement.blur();hud();ui()}
-$('go').onclick=()=>{if(ending){ending=false;goHome();return}if(race&&!online&&state==='Game over')findMatch();else start()};$('playbtn').onclick=()=>findMatch();$('cancel').onclick=()=>{endSearch();goHome()};$('rushbtn').onclick=()=>{dchal=false;race=false;rush=true;start()};$('homebtn').onclick=()=>goHome();
+$('go').onclick=()=>{if(ending){ending=false;goHome();return}if(race&&!online&&state==='Game over')findMatch();else start()};$('playbtn').onclick=()=>findMatch();$('botnow').onclick=()=>botRace();$('cancel').onclick=()=>{endSearch();goHome()};$('rushbtn').onclick=()=>{dchal=false;race=false;rush=true;start()};$('homebtn').onclick=()=>goHome();
 $('pause').onclick=()=>{if(state==='play'&&online){goHome();return}if(state==='play')show('Paused',L('The game is on hold.','Nakahinto ang laro.'),L('Resume','Ituloy'))};
 $('howbtn').onclick=()=>{const o=$('how').hidden;$('how').hidden=!o;$('howbtn').setAttribute('aria-expanded',o);if(o)$('how').scrollIntoView({block:'nearest'})};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'&&!online)show('Paused',L('Your run is waiting.','Naghihintay ang laro mo.'),L('Resume','Ituloy'))});
